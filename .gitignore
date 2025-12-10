@@ -1,0 +1,33 @@
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Dependencies
+node_modules/
+
+# Build output
+**/dist/
+**/.vite/
+*.tsbuildinfo
+
+# Tests and reports
+**/coverage/
+.vitest/
+.playwright/
+playwright-report/
+test-results/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
