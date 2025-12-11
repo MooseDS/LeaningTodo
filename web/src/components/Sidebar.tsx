@@ -1,6 +1,13 @@
-import { Calendar, Inbox, ListTodo, BarChart3 } from 'lucide-react';
+import { Calendar, Inbox, ListTodo, BarChart3, LogOut, User, ChevronDown } from 'lucide-react';
 import { ProjectList } from '../features/projects/ProjectList';
 import type { Project, ViewType } from '../types/project';
+import { useAuth } from '../contexts/AuthContext';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from './dropdown-menu';
 
 interface SidebarProps {
   projects: Project[];
@@ -29,6 +36,7 @@ export function Sidebar({
   isOpen,
   onClose,
 }: SidebarProps) {
+  const { user, signOut } = useAuth();
   const inboxProject = projects.find(p => p.id === 'inbox');
   const customProjects = projects.filter(p => p.id !== 'inbox');
 
@@ -41,11 +49,25 @@ export function Sidebar({
     `}>
       <div className="p-6">
         <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center">
-              <ListTodo className="w-5 h-5 text-white" />
-            </div>
-            <h2 className="text-neutral-900">Todoist</h2>
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            {user && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center flex-shrink-0 hover:bg-red-600 transition-colors">
+                    <User className="w-5 h-5 text-white" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-48">
+                  <DropdownMenuItem onClick={signOut} className="text-red-600 cursor-pointer">
+                    <LogOut className="w-4 h-4 mr-2" />
+                    로그아웃
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            {user && (
+              <h2 className="text-neutral-900 truncate">{user.nickname}</h2>
+            )}
           </div>
           <button
             onClick={onClose}
