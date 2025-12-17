@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus, Calendar, Flag, Hash } from 'lucide-react';
 import { PRIORITY_OPTIONS } from '../../lib/constants';
 import type { CreateTodoInput } from '../../types/todo';
@@ -7,7 +7,7 @@ import type { Project } from '../../types/project';
 interface TodoFormProps {
   projects: Project[];
   defaultProjectId: string;
-  onAdd: (todo: CreateTodoInput) => void;
+  onAdd: (todo: Omit<CreateTodoInput, 'userId'>) => void;
 }
 
 export function TodoForm({ projects, defaultProjectId, onAdd }: TodoFormProps) {
@@ -18,10 +18,27 @@ export function TodoForm({ projects, defaultProjectId, onAdd }: TodoFormProps) {
   const [priority, setPriority] = useState<1 | 2 | 3 | 4>(4);
   const [dueDate, setDueDate] = useState('');
 
+  useEffect(() => {
+    // 현재 선택된 프로젝트가 목록에 없으면 첫 번째 프로젝트로 교체
+    if (projectId && !projects.some(p => p.id === projectId)) {
+      setProjectId(projects[0]?.id ?? '');
+      return;
+    }
+    // 기본 프로젝트 ID가 바뀌면 동기화
+    if (defaultProjectId && projectId !== defaultProjectId) {
+      setProjectId(defaultProjectId);
+      return;
+    }
+    // 기본값이 없고 아직 선택이 없을 때 첫 프로젝트로 설정
+    if (!projectId && projects[0]?.id) {
+      setProjectId(projects[0].id);
+    }
+  }, [defaultProjectId, projectId, projects]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!title.trim()) return;
+    if (!title.trim() || !projectId) return;
 
     onAdd({
       title: title.trim(),

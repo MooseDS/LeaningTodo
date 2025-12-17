@@ -13,6 +13,14 @@ type TodoRow = {
   created_at: string;
 };
 
+const getCurrentUserId = async (): Promise<string> => {
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) {
+    throw new Error('인증된 사용자를 찾을 수 없습니다.');
+  }
+  return user.id;
+};
+
 const mapTodoFromDb = (row: TodoRow): Todo => ({
   id: row.id,
   userId: row.user_id,
@@ -51,9 +59,11 @@ const mapTodoUpdateToDb = (input: UpdateTodoInput) => {
 
 export const todosApi = {
   async getAll(): Promise<Todo[]> {
+    const userId = await getCurrentUserId();
     const { data, error } = await supabase
       .from('todos')
       .select('*')
+      .eq('user_id', userId)
       .order('created_at', { ascending: true });
 
     if (error) throw new Error(error.message);
@@ -61,10 +71,12 @@ export const todosApi = {
   },
 
   async getById(id: string): Promise<Todo | null> {
+    const userId = await getCurrentUserId();
     const { data, error } = await supabase
       .from('todos')
       .select('*')
       .eq('id', id)
+      .eq('user_id', userId)
       .maybeSingle();
 
     if (error) throw new Error(error.message);
@@ -83,10 +95,12 @@ export const todosApi = {
   },
 
   async update(id: string, input: UpdateTodoInput): Promise<Todo | null> {
+    const userId = await getCurrentUserId();
     const { data, error } = await supabase
       .from('todos')
       .update(mapTodoUpdateToDb(input))
       .eq('id', id)
+      .eq('user_id', userId)
       .select('*')
       .maybeSingle();
 
@@ -95,10 +109,12 @@ export const todosApi = {
   },
 
   async delete(id: string): Promise<boolean> {
+    const userId = await getCurrentUserId();
     const { data, error } = await supabase
       .from('todos')
       .delete()
       .eq('id', id)
+      .eq('user_id', userId)
       .select('id')
       .maybeSingle();
 

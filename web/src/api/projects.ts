@@ -12,6 +12,7 @@ type ProjectRow = {
 type TodoCountRow = {
   project_id: string;
   is_completed: boolean;
+  user_id: string;
 };
 
 const mapProjectFromDb = (row: ProjectRow): Project => ({
@@ -28,11 +29,21 @@ const mapProjectToDb = (input: CreateProjectInput) => ({
   color: input.color,
 });
 
+const getCurrentUserId = async (): Promise<string> => {
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) {
+    throw new Error('인증된 사용자를 찾을 수 없습니다.');
+  }
+  return user.id;
+};
+
 export const projectsApi = {
   async getAll(): Promise<Project[]> {
+    const userId = await getCurrentUserId();
     const { data, error } = await supabase
       .from('projects')
       .select('*')
+      .eq('user_id', userId)
       .order('created_at', { ascending: true });
 
     if (error) throw new Error(error.message);
@@ -40,10 +51,12 @@ export const projectsApi = {
   },
 
   async getById(id: string): Promise<Project | null> {
+    const userId = await getCurrentUserId();
     const { data, error } = await supabase
       .from('projects')
       .select('*')
       .eq('id', id)
+      .eq('user_id', userId)
       .maybeSingle();
 
     if (error) throw new Error(error.message);
@@ -62,10 +75,12 @@ export const projectsApi = {
   },
 
   async delete(id: string): Promise<boolean> {
+    const userId = await getCurrentUserId();
     const { data, error } = await supabase
       .from('projects')
       .delete()
       .eq('id', id)
+      .eq('user_id', userId)
       .select('id')
       .maybeSingle();
 
@@ -74,9 +89,10 @@ export const projectsApi = {
   },
 
   async attachTodoCounts(): Promise<Project[]> {
+    const userId = await getCurrentUserId();
     const [projectsRes, todosRes] = await Promise.all([
-      supabase.from('projects').select('*'),
-      supabase.from('todos').select('project_id, is_completed'),
+      supabase.from('projects').select('*').eq('user_id', userId),
+      supabase.from('todos').select('project_id, is_completed, user_id').eq('user_id', userId),
     ]);
 
     if (projectsRes.error) throw new Error(projectsRes.error.message);

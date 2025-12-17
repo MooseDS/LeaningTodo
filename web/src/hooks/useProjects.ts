@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { projectsApi } from '../api/projects';
-import { DEFAULT_PROJECT } from '../lib/constants';
 import type { Project, CreateProjectInput } from '../types/project';
 
 export function useProjects() {
@@ -15,20 +14,7 @@ export function useProjects() {
     try {
       setIsLoading(true);
       const data = await projectsApi.attachTodoCounts();
-
-      // Ensure inbox exists (fallback local project for non-DB inbox)
-      const hasInbox = data.some(p => p.id === 'inbox');
-      const inbox: Project = hasInbox
-        ? (data.find(p => p.id === 'inbox') as Project)
-        : {
-            ...DEFAULT_PROJECT,
-            userId: '',
-            createdAt: '',
-            todoCount: data.filter(t => t.id !== 'inbox').length,
-          };
-
-      const others = data.filter(p => p.id !== 'inbox');
-      setProjects([inbox, ...others]);
+      setProjects(data);
     } catch (error) {
       console.error('Failed to load projects', error);
     } finally {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Circle, CheckCircle2, Trash2, Calendar, Flag, Hash } from 'lucide-react';
-import { PRIORITY_COLORS, PRIORITY_LABELS } from '../../lib/constants';
+import { Circle, CheckCircle2, Trash2, Calendar, Flag, Hash, X } from 'lucide-react';
+import { PRIORITY_COLORS, PRIORITY_LABELS, PRIORITY_OPTIONS } from '../../lib/constants';
 import type { Todo } from '../../types/todo';
 import type { Project } from '../../types/project';
 
@@ -16,6 +16,9 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoI
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(todo.title);
   const [editDescription, setEditDescription] = useState(todo.description || '');
+  const [editDueDate, setEditDueDate] = useState(todo.dueDate || '');
+  const [editProjectId, setEditProjectId] = useState(todo.projectId);
+  const [editPriority, setEditPriority] = useState(todo.priority);
   const [showDetails, setShowDetails] = useState(false);
 
   const project = projects.find(p => p.id === todo.projectId);
@@ -25,6 +28,9 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoI
       onUpdate(todo.id, {
         title: editTitle.trim(),
         description: editDescription.trim() || undefined,
+        dueDate: editDueDate || undefined,
+        projectId: editProjectId,
+        priority: editPriority,
       });
       setIsEditing(false);
     }
@@ -38,6 +44,9 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoI
       setIsEditing(false);
       setEditTitle(todo.title);
       setEditDescription(todo.description || '');
+      setEditDueDate(todo.dueDate || '');
+      setEditProjectId(todo.projectId);
+      setEditPriority(todo.priority);
     }
   };
 
@@ -60,6 +69,79 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoI
           className="w-full px-3 py-2 border border-neutral-300 rounded-lg mb-3 focus:outline-none focus:ring-2 focus:ring-red-500 resize-none"
           rows={2}
         />
+        
+        {/* Date picker */}
+        <div className="mb-3">
+          <label className="flex items-center gap-2 mb-2 text-neutral-700">
+            <Calendar className="w-4 h-4" />
+            <span>마감일</span>
+          </label>
+          <div className="flex gap-2">
+            <input
+              type="date"
+              value={editDueDate}
+              onChange={(e) => setEditDueDate(e.target.value)}
+              className="flex-1 px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
+            {editDueDate && (
+              <button
+                onClick={() => setEditDueDate('')}
+                className="px-3 py-2 text-neutral-500 hover:text-neutral-700 hover:bg-neutral-100 rounded-lg transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Project selector */}
+        <div className="mb-3">
+          <label className="flex items-center gap-2 mb-2 text-neutral-700">
+            <Hash className="w-4 h-4" />
+            <span>프로젝트</span>
+          </label>
+          <select
+            value={editProjectId}
+            onChange={(e) => setEditProjectId(e.target.value)}
+            className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+          >
+            {projects.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Priority selector */}
+        <div className="mb-3">
+          <label className="flex items-center gap-2 mb-2 text-neutral-700">
+            <Flag className="w-4 h-4" />
+            <span>우선순위</span>
+          </label>
+          <div className="grid grid-cols-4 gap-2">
+            {PRIORITY_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                onClick={() => setEditPriority(option.value)}
+                className={`px-3 py-2 rounded-lg border-2 transition-all ${
+                  editPriority === option.value
+                    ? 'border-current'
+                    : 'border-neutral-200 hover:border-neutral-300'
+                }`}
+                style={{
+                  color: editPriority === option.value ? option.color : '#6b7280',
+                }}
+              >
+                <div className="flex items-center justify-center gap-1">
+                  <Flag className="w-3.5 h-3.5" fill={editPriority === option.value ? 'currentColor' : 'none'} />
+                  <span>{option.label}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="flex gap-2">
           <button
             onClick={handleSave}
@@ -72,6 +154,9 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoI
               setIsEditing(false);
               setEditTitle(todo.title);
               setEditDescription(todo.description || '');
+              setEditDueDate(todo.dueDate || '');
+              setEditProjectId(todo.projectId);
+              setEditPriority(todo.priority);
             }}
             className="px-4 py-2 text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors"
           >

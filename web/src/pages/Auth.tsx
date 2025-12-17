@@ -28,11 +28,11 @@ export function Auth() {
           setIsLoading(false);
           return;
         }
-        const user = signUpWithEmail(email, password, nickname);
+        const user = await signUpWithEmail(email, password, nickname);
         toast.success('회원가입이 완료되었습니다!');
         setCurrentUser(user);
       } else {
-        const user = signInWithEmail(email, password);
+        const user = await signInWithEmail(email, password);
         toast.success('로그인되었습니다!');
         setCurrentUser(user);
       }
@@ -43,13 +43,13 @@ export function Auth() {
     }
   };
 
-  const handleGoogleSignIn = () => {
+  const handleGoogleSignIn = async () => {
     try {
-      const user = signInWithGoogle();
-      toast.success('구글 로그인 성공!');
-      setCurrentUser(user);
+      await signInWithGoogle();
+      // OAuth 리다이렉트가 발생하므로 여기서는 성공 메시지만 표시
+      toast.info('구글 로그인 페이지로 이동합니다...');
     } catch (error) {
-      toast.error('구글 로그인에 실패했습니다.');
+      toast.error(error instanceof Error ? error.message : '구글 로그인에 실패했습니다.');
     }
   };
 
@@ -135,7 +135,7 @@ export function Auth() {
             </div>
             {mode === 'signup' && (
               <div className="space-y-2">
-                <Label htmlFor="nickname">닉네임</Label>
+                <Label htmlFor="nickname">사용자명</Label>
                 <Input
                   id="nickname"
                   type="text"

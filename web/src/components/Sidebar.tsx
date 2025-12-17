@@ -1,4 +1,4 @@
-import { Calendar, Inbox, ListTodo, BarChart3, LogOut, User, ChevronDown } from 'lucide-react';
+import { Calendar, Inbox, BarChart3, LogOut, User } from 'lucide-react';
 import { ProjectList } from '../features/projects/ProjectList';
 import type { Project, ViewType } from '../types/project';
 import { useAuth } from '../contexts/AuthContext';
@@ -37,8 +37,6 @@ export function Sidebar({
   onClose,
 }: SidebarProps) {
   const { user, signOut } = useAuth();
-  const inboxProject = projects.find(p => p.id === 'inbox');
-  const customProjects = projects.filter(p => p.id !== 'inbox');
 
   return (
     <aside className={`
@@ -66,7 +64,7 @@ export function Sidebar({
               </DropdownMenu>
             )}
             {user && (
-              <h2 className="text-neutral-900 truncate">{user.nickname}</h2>
+              <h2 className="text-neutral-900 truncate">{user.displayName || user.username}</h2>
             )}
           </div>
           <button
@@ -108,8 +106,7 @@ export function Sidebar({
 
       <div className="flex-1 overflow-y-auto px-6">
         <ProjectList
-          projects={customProjects}
-          inboxProject={inboxProject}
+          projects={projects}
           selectedProjectId={selectedProjectId}
           currentView={currentView}
           onViewChange={onViewChange}

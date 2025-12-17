@@ -1,9 +1,12 @@
 export interface User {
   id: string;
   email: string;
-  nickname: string;
-  provider: 'email' | 'google';
+  username: string;
+  provider: string;
   createdAt: string;
+  displayName: string;
+  avatarUrl: string;
+  updatedAt: string;
 }
 
 export interface AuthState {

@@ -5,7 +5,6 @@ import type { Project, ViewType } from '../../types/project';
 
 interface ProjectListProps {
   projects: Project[];
-  inboxProject?: Project;
   selectedProjectId: string;
   currentView: ViewType;
   onViewChange: (view: ViewType, projectId?: string) => void;
@@ -15,7 +14,6 @@ interface ProjectListProps {
 
 export function ProjectList({
   projects,
-  inboxProject,
   selectedProjectId,
   currentView,
   onViewChange,
@@ -61,34 +59,19 @@ export function ProjectList({
 
       {isExpanded && (
         <div className="space-y-1">
-          {/* Inbox Project */}
-          {inboxProject && (
-            <button
-              onClick={() => onViewChange('project', inboxProject.id)}
-              className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-colors group ${
-                currentView === 'project' && selectedProjectId === inboxProject.id
-                  ? 'bg-red-50 text-red-600'
-                  : 'text-neutral-700 hover:bg-neutral-200'
-              }`}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <Hash className="w-4 h-4 flex-shrink-0" style={{ color: inboxProject.color }} />
-                <span className="truncate">{inboxProject.name}</span>
-              </div>
-              {inboxProject.todoCount > 0 && (
-                <span className="text-neutral-500 flex-shrink-0">
-                  {inboxProject.todoCount}
-                </span>
-              )}
-            </button>
-          )}
-
-          {/* Custom Projects */}
           {projects.map(project => (
-            <button
+            <div
               key={project.id}
+              role="button"
+              tabIndex={0}
               onClick={() => onViewChange('project', project.id)}
-              className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-colors group ${
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onViewChange('project', project.id);
+                }
+              }}
+              className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-colors group cursor-pointer ${
                 currentView === 'project' && selectedProjectId === project.id
                   ? 'bg-red-50 text-red-600'
                   : 'text-neutral-700 hover:bg-neutral-200'
@@ -99,7 +82,7 @@ export function ProjectList({
                 <span className="truncate">{project.name}</span>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
-                {project.todoCount > 0 && (
+                {typeof project.todoCount === 'number' && project.todoCount > 0 && (
                   <span className="text-neutral-500">{project.todoCount}</span>
                 )}
                 <button
@@ -112,7 +95,7 @@ export function ProjectList({
                   <Trash2 className="w-3 h-3" />
                 </button>
               </div>
-            </button>
+            </div>
           ))}
 
           {/* Add Project Form */}

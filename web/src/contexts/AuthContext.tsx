@@ -1,12 +1,13 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User } from '../types/user';
 import { getCurrentUser, signOut as apiSignOut } from '../api/auth';
+import { supabase } from '../lib/supabaseClient';
 
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  signOut: () => void;
+  signOut: () => Promise<void>;
   setCurrentUser: (user: User) => void;
 }
 
@@ -17,15 +18,85 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // 초기 로드 시 저장된 사용자 확인
-    const currentUser = getCurrentUser();
-    setUser(currentUser);
-    setIsLoading(false);
+    let authSubscription:
+      | ReturnType<typeof supabase.auth.onAuthStateChange>['data']['subscription']
+      | null = null;
+
+    const initAuth = async () => {
+      // 초기 로드: 세션 우선 확인 후 프로필 로드
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        if (error) {
+          console.error('세션 조회 실패:', error);
+        }
+
+        const sessionUser = data?.session?.user;
+        if (!sessionUser) {
+          setUser(null);
+          console.log('session user null');
+        } else {
+          console.log('session result');
+        }
+      } catch (error) {
+        console.error('인증 초기화 실패:', error);
+        setUser(null);
+      } 
+
+      // Supabase auth 상태 변경 리스너 (세션 조회 이후 등록)
+      const { data } = supabase.auth.onAuthStateChange(
+        async (event, session) => {
+          try {
+            if (
+              (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') &&
+              session?.user
+            ) {
+              const currentUser = await getCurrentUser();
+              setUser(currentUser);
+              return;
+            }
+
+            if (event === 'SIGNED_OUT') {
+              setUser(null);
+              return;
+            }
+
+            // 최신 SDK는 INITIAL_SESSION 이벤트를 쏘기도 함
+            if (event === 'INITIAL_SESSION') {
+              if (session?.user) {
+                const currentUser = await getCurrentUser();
+                setUser(currentUser);
+              } else {
+                setUser(null);
+              }
+            }
+          } catch (error) {
+            console.error('사용자 정보 가져오기 실패:', error);
+            setUser(null);
+          } finally {
+            // 리스너에서도 로딩 해제 보장
+            setIsLoading(false);
+          }
+        }
+      );
+
+      authSubscription = data.subscription;
+    };
+
+    void initAuth();
+
+    return () => {
+      authSubscription?.unsubscribe();
+    };
   }, []);
 
-  const signOut = () => {
-    apiSignOut();
-    setUser(null);
+  const signOut = async () => {
+    try {
+      await apiSignOut();
+      setUser(null);
+    } catch (error) {
+      console.error('로그아웃 실패:', error);
+      throw error;
+    }
   };
 
   const setCurrentUser = (user: User) => {

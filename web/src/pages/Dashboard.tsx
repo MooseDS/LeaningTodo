@@ -5,15 +5,18 @@ import { TodoList } from '../features/todos/TodoList';
 import { TodoForm } from '../features/todos/TodoForm';
 import { useTodos } from '../hooks/useTodos';
 import { useProjects } from '../hooks/useProjects';
+import { useAuth } from '../contexts/AuthContext';
 import { getTodayDate } from '../lib/utils';
-import type { ViewType } from '../types/project';
+import type { ViewType, CreateProjectInput } from '../types/project';
+import type { CreateTodoInput } from '../types/todo';
 
 export function Dashboard() {
   const { todos, createTodo, updateTodo, deleteTodo, toggleTodo } = useTodos();
   const { projects, createProject, deleteProject } = useProjects();
+  const { user } = useAuth();
   
   const [currentView, setCurrentView] = useState<ViewType>('today');
-  const [selectedProjectId, setSelectedProjectId] = useState<string>('inbox');
+  const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [showStats, setShowStats] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -25,10 +28,37 @@ export function Dashboard() {
     setIsSidebarOpen(false);
   };
 
+  const handleAddProject = async (name: string, color: string) => {
+    if (!user?.id) {
+      console.error('사용자 정보가 없습니다.');
+      return;
+    }
+
+    const input: CreateProjectInput = {
+      userId: user.id,
+      name,
+      color,
+    };
+
+    await createProject(input);
+  };
+
+  const handleAddTodo = async (todo: Omit<CreateTodoInput, 'userId'>) => {
+    if (!user?.id) {
+      console.error('사용자 정보가 없습니다.');
+      return;
+    }
+
+    await createTodo({
+      ...todo,
+      userId: user.id,
+    });
+  };
+
   const handleDeleteProject = (id: string) => {
     deleteProject(id);
     if (selectedProjectId === id) {
-      setSelectedProjectId('inbox');
+      setSelectedProjectId('');
       setCurrentView('all');
     }
   };
@@ -85,7 +115,7 @@ export function Dashboard() {
         currentView={currentView}
         selectedProjectId={selectedProjectId}
         onViewChange={handleViewChange}
-        onAddProject={createProject} 
+        onAddProject={handleAddProject} 
         onDeleteProject={handleDeleteProject}
         completedCount={completedCount}
         totalCount={todos.length}
@@ -120,8 +150,12 @@ export function Dashboard() {
 
           <TodoForm
             projects={projects}
-            defaultProjectId={currentView === 'project' ? selectedProjectId : 'inbox'}
-            onAdd={createTodo}
+            defaultProjectId={
+              currentView === 'project'
+                ? selectedProjectId
+                : projects[0]?.id ?? ''
+            }
+            onAdd={handleAddTodo}
           />
         </div>
       </main>
