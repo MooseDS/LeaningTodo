@@ -1,6 +1,3 @@
-stable class MainActivity {
-  <runtime stability> = Stable
-}
 stable class Project {
   stable val id: String
   stable val userId: String
@@ -54,24 +51,48 @@ stable class User {
   stable val displayName: String?
   <runtime stability> = Stable
 }
+stable class AuthUiState {
+  stable val mode: AuthMode
+  stable val email: String
+  stable val password: String
+  stable val nickname: String
+  stable val isLoading: Boolean
+}
+stable class AuthActions {
+  stable val onEmailChange: Function1<String, Unit>
+  stable val onPasswordChange: Function1<String, Unit>
+  stable val onNicknameChange: Function1<String, Unit>
+  stable val onSignIn: Function0<Unit>
+  stable val onSignUp: Function0<Unit>
+  stable val onGoogleSignIn: Function0<Unit>
+  stable val onModeToggle: Function0<Unit>
+}
+stable class AuthFormUiState {
+  stable val email: String
+  stable val password: String
+  stable val nickname: String
+  stable val mode: AuthMode
+}
+stable class AuthFormCallbacks {
+  stable val onEmailChange: Function1<String, Unit>
+  stable val onPasswordChange: Function1<String, Unit>
+  stable val onNicknameChange: Function1<String, Unit>
+}
+stable class AuthModeToggleUiState {
+  stable val mode: AuthMode
+}
+stable class AuthSubmitButtonUiState {
+  stable val mode: AuthMode
+  stable val enabled: Boolean
+  stable val isLoading: Boolean
+}
+stable class GoogleSignInButtonUiState {
+  stable val enabled: Boolean
+}
 stable class ProjectStats {
   stable val project: Project
   stable val completed: Int
   stable val active: Int
   stable val total: Int
-  <runtime stability> = Stable
-}
-unstable class Constants {
-  unstable val PROJECT_COLORS: List<Color>
-  unstable val PRIORITY_COLORS: Map<Int, Color>
-  unstable val PRIORITY_LABELS: Map<Int, String>
-  unstable val PRIORITY_OPTIONS: List<PriorityOption>
-  stable val DEFAULT_PROJECT: Project
-  <runtime stability> = Unstable
-}
-stable class PriorityOption {
-  stable val value: Int
-  stable val label: String
-  stable val color: Color
   <runtime stability> = Stable
 }

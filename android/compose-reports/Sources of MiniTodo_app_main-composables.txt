@@ -1,0 +1,7 @@
+restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthCard(
+  stable uiState: AuthUiState
+  stable actions: AuthActions
+  stable modifier: Modifier? = @static Companion
+)
+restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthCardSignInPreview()
+restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthCardSignUpPreview()

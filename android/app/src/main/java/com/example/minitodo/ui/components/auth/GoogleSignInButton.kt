@@ -8,22 +8,29 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.minitodo.ui.theme.MiniTodoTheme
 import com.example.minitodo.ui.theme.Neutral900
 
+@Immutable
+data class GoogleSignInButtonUiState(
+    val enabled: Boolean = true
+)
+
 @Composable
 fun GoogleSignInButton(
+    uiState: GoogleSignInButtonUiState,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    modifier: Modifier = Modifier
 ) {
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        enabled = enabled,
+        enabled = uiState.enabled,
         colors = ButtonDefaults.outlinedButtonColors(
             contentColor = Neutral900
         )
@@ -39,6 +46,7 @@ fun GoogleSignInButton(
 fun GoogleSignInButtonPreview() {
     MiniTodoTheme {
         GoogleSignInButton(
+            uiState = GoogleSignInButtonUiState(enabled = true),
             onClick = {},
             modifier = Modifier.fillMaxWidth()
         )

@@ -7,6 +7,9 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -17,24 +20,46 @@ import com.example.minitodo.ui.theme.MiniTodoTheme
 import com.example.minitodo.ui.theme.Neutral100
 import com.example.minitodo.ui.theme.Red50
 
+@Immutable
+data class AuthUiState(
+    val mode: AuthMode = AuthMode.SignIn,
+    val email: String = "",
+    val password: String = "",
+    val nickname: String = "",
+    val isLoading: Boolean = false
+)
+
+@Immutable
+data class AuthActions(
+    val onEmailChange: (String) -> Unit,
+    val onPasswordChange: (String) -> Unit,
+    val onNicknameChange: (String) -> Unit,
+    val onSignIn: () -> Unit,
+    val onSignUp: () -> Unit,
+    val onGoogleSignIn: () -> Unit,
+    val onModeToggle: () -> Unit
+)
+
 @Composable
 fun AuthCard(
-    mode: AuthMode,
-    email: String,
-    password: String,
-    nickname: String,
-    isLoading: Boolean,
-    onEmailChange: (String) -> Unit,
-    onPasswordChange: (String) -> Unit,
-    onNicknameChange: (String) -> Unit,
-    onSignIn: (String, String) -> Unit,
-    onSignUp: (String, String, String) -> Unit,
-    onGoogleSignIn: () -> Unit,
-    onModeToggle: () -> Unit,
+    uiState: AuthUiState,
+    actions: AuthActions,
     modifier: Modifier = Modifier
 ) {
-    val isFormValid = email.isNotEmpty() && password.isNotEmpty() &&
-            (mode == AuthMode.SignIn || nickname.isNotEmpty())
+    val isFormValid = uiState.email.isNotEmpty() && uiState.password.isNotEmpty() &&
+            (uiState.mode == AuthMode.SignIn || uiState.nickname.isNotEmpty())
+
+    val submitAction = remember(uiState.mode, actions) {
+        if (uiState.mode == AuthMode.SignUp) {
+            {
+                if (uiState.nickname.trim().isNotEmpty()) {
+                    actions.onSignUp()
+                }
+            }
+        } else {
+            actions.onSignIn
+        }
+    }
 
     Box(
         modifier = modifier
@@ -65,44 +90,42 @@ fun AuthCard(
             ) {
                 AuthLogo()
 
-                AuthTitle(mode = mode)
-                AuthSubtitle(mode = mode)
+                AuthTitle(mode = uiState.mode)
+                AuthSubtitle(mode = uiState.mode)
 
                 GoogleSignInButton(
-                    onClick = onGoogleSignIn,
-                    enabled = !isLoading
+                    uiState = GoogleSignInButtonUiState(enabled = !uiState.isLoading),
+                    onClick = actions.onGoogleSignIn
                 )
 
                 HorizontalDivider()
 
                 AuthForm(
-                    email = email,
-                    password = password,
-                    nickname = nickname,
-                    onEmailChange = onEmailChange,
-                    onPasswordChange = onPasswordChange,
-                    onNicknameChange = onNicknameChange,
-                    mode = mode
+                    uiState = AuthFormUiState(
+                        email = uiState.email,
+                        password = uiState.password,
+                        nickname = uiState.nickname,
+                        mode = uiState.mode
+                    ),
+                    callbacks = AuthFormCallbacks(
+                        onEmailChange = actions.onEmailChange,
+                        onPasswordChange = actions.onPasswordChange,
+                        onNicknameChange = actions.onNicknameChange
+                    )
                 )
 
                 AuthSubmitButton(
-                    mode = mode,
-                    onClick = {
-                        if (mode == AuthMode.SignUp) {
-                            if (nickname.trim().isNotEmpty()) {
-                                onSignUp(email, password, nickname)
-                            }
-                        } else {
-                            onSignIn(email, password)
-                        }
-                    },
-                    enabled = isFormValid,
-                    isLoading = isLoading
+                    uiState = AuthSubmitButtonUiState(
+                        mode = uiState.mode,
+                        enabled = isFormValid,
+                        isLoading = uiState.isLoading
+                    ),
+                    onClick = submitAction
                 )
 
                 AuthModeToggle(
-                    mode = mode,
-                    onClick = onModeToggle
+                    uiState = AuthModeToggleUiState(mode = uiState.mode),
+                    onClick = actions.onModeToggle
                 )
             }
         }
@@ -114,18 +137,22 @@ fun AuthCard(
 fun AuthCardSignInPreview() {
     MiniTodoTheme {
         AuthCard(
-            mode = AuthMode.SignIn,
-            email = "",
-            password = "",
-            nickname = "",
-            isLoading = false,
-            onEmailChange = {},
-            onPasswordChange = {},
-            onNicknameChange = {},
-            onSignIn = { _, _ -> },
-            onSignUp = { _, _, _ -> },
-            onGoogleSignIn = {},
-            onModeToggle = {}
+            uiState = AuthUiState(
+                mode = AuthMode.SignIn,
+                email = "",
+                password = "",
+                nickname = "",
+                isLoading = false
+            ),
+            actions = AuthActions(
+                onEmailChange = {},
+                onPasswordChange = {},
+                onNicknameChange = {},
+                onSignIn = { -> },
+                onSignUp = { -> },
+                onGoogleSignIn = {},
+                onModeToggle = {}
+            )
         )
     }
 }
@@ -135,18 +162,22 @@ fun AuthCardSignInPreview() {
 fun AuthCardSignUpPreview() {
     MiniTodoTheme {
         AuthCard(
-            mode = AuthMode.SignUp,
-            email = "",
-            password = "",
-            nickname = "",
-            isLoading = false,
-            onEmailChange = {},
-            onPasswordChange = {},
-            onNicknameChange = {},
-            onSignIn = { _, _ -> },
-            onSignUp = { _, _, _ -> },
-            onGoogleSignIn = {},
-            onModeToggle = {}
+            uiState = AuthUiState(
+                mode = AuthMode.SignUp,
+                email = "",
+                password = "",
+                nickname = "",
+                isLoading = false
+            ),
+            actions = AuthActions(
+                onEmailChange = {},
+                onPasswordChange = {},
+                onNicknameChange = {},
+                onSignIn = { -> },
+                onSignUp = { -> },
+                onGoogleSignIn = {},
+                onModeToggle = {}
+            )
         )
     }
 }

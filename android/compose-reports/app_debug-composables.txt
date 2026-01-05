@@ -1,58 +1,3 @@
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun MiniTodoApp()
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun MiniTodoAppPreview()
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun ProjectList(
-  unstable projects: List<Project>
-  stable selectedProjectId: String
-  stable currentView: ViewType
-  stable onViewChange: Function2<ViewType, String?, Unit>
-  stable onAddProject: Function2<String, String, Unit>
-  stable onDeleteProject: Function1<String, Unit>
-  stable modifier: Modifier? = @static Companion
-)
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun ProjectListPreview()
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun ProjectItemPreview()
-restartable skippable scheme("[androidx.compose.ui.UiComposable, [androidx.compose.ui.UiComposable]]") fun Sidebar(
-  stable user: User?
-  unstable projects: List<Project>
-  stable currentView: ViewType
-  stable selectedProjectId: String
-  stable completedCount: Int
-  stable totalCount: Int
-  stable onViewChange: Function2<ViewType, String?, Unit>
-  stable onAddProject: Function2<String, String, Unit>
-  stable onDeleteProject: Function1<String, Unit>
-  stable onShowStats: Function0<Unit>
-  unused stable onSignOut: Function0<Unit>
-  stable isOpen: Boolean
-  stable onClose: Function0<Unit>
-  stable content: Function2<Composer, Int, Unit>
-  stable modifier: Modifier? = @static Companion
-)
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun StatsPanel(
-  unstable todos: List<Todo>
-  unstable projects: List<Project>
-  stable onClose: Function0<Unit>
-  stable modifier: Modifier? = @static Companion
-)
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun StatsPanelPreview()
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun TodoForm(
-  unstable projects: List<Project>
-  stable defaultProjectId: String
-  stable onAdd: Function1<CreateTodoInput, Unit>
-  stable modifier: Modifier? = @static Companion
-)
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun TodoFormCollapsedPreview()
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun TodoFormExpandedPreview()
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun TodoItem(
-  stable todo: Todo
-  unstable projects: List<Project>
-  stable onToggle: Function1<String, Unit>
-  stable onUpdate: Function2<String, Todo, Unit>
-  stable onDelete: Function1<String, Unit>
-  stable modifier: Modifier? = @static Companion
-)
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun TodoItemPreview()
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun TodoItemCompletedPreview()
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun TodoList(
   unstable todos: List<Todo>
   unstable projects: List<Project>
@@ -63,30 +8,15 @@ restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun TodoList(
 )
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun TodoListPreview()
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthCard(
-  stable mode: AuthMode
-  stable email: String
-  stable password: String
-  stable nickname: String
-  stable isLoading: Boolean
-  stable onEmailChange: Function1<String, Unit>
-  stable onPasswordChange: Function1<String, Unit>
-  stable onNicknameChange: Function1<String, Unit>
-  stable onSignIn: Function2<String, String, Unit>
-  stable onSignUp: Function3<String, String, String, Unit>
-  stable onGoogleSignIn: Function0<Unit>
-  stable onModeToggle: Function0<Unit>
+  stable uiState: AuthUiState
+  stable actions: AuthActions
   stable modifier: Modifier? = @static Companion
 )
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthCardSignInPreview()
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthCardSignUpPreview()
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthForm(
-  stable email: String
-  stable password: String
-  stable nickname: String
-  stable onEmailChange: Function1<String, Unit>
-  stable onPasswordChange: Function1<String, Unit>
-  stable onNicknameChange: Function1<String, Unit>
-  stable mode: AuthMode
+  stable uiState: AuthFormUiState
+  stable callbacks: AuthFormCallbacks
   stable modifier: Modifier? = @static Companion
 )
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthFormSignInPreview()
@@ -94,23 +24,21 @@ restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthFormS
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthLogo(
   stable modifier: Modifier? = @static Companion
   stable iconColor: Color = @static Companion.White
-  stable backgroundColor: Color = @static Red500
+  stable backgroundColor: Color = @dynamic Red500
   stable iconSize: Dp = @static 32.dp
   stable containerSize: Dp = @static 64.dp
 )
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthLogoPreview()
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthModeToggle(
-  stable mode: AuthMode
+  stable uiState: AuthModeToggleUiState
   stable onClick: Function0<Unit>
   stable modifier: Modifier? = @static Companion
 )
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthModeToggleSignInPreview()
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthModeToggleSignUpPreview()
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthSubmitButton(
-  stable mode: AuthMode
+  stable uiState: AuthSubmitButtonUiState
   stable onClick: Function0<Unit>
-  stable enabled: Boolean = @static true
-  stable isLoading: Boolean = @static false
   stable modifier: Modifier? = @static Companion
 )
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthSubmitButtonSignInPreview()
@@ -129,25 +57,11 @@ restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthTitle
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthSubtitleSignInPreview()
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthSubtitleSignUpPreview()
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun GoogleSignInButton(
+  stable uiState: GoogleSignInButtonUiState
   stable onClick: Function0<Unit>
   stable modifier: Modifier? = @static Companion
-  stable enabled: Boolean = @static true
 )
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun GoogleSignInButtonPreview()
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun DashboardContent(
-  stable title: String
-  unstable todos: List<Todo>
-  unstable projects: List<Project>
-  stable defaultProjectId: String
-  stable onMenuClick: Function0<Unit>
-  stable onToggleTodo: Function1<String, Unit>
-  stable onUpdateTodo: Function2<String, Todo, Unit>
-  stable onDeleteTodo: Function1<String, Unit>
-  stable onAddTodo: Function1<CreateTodoInput, Unit>
-  stable modifier: Modifier? = @static Companion
-)
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun DashboardContentPreview()
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun DashboardContentEmptyPreview()
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun DashboardTopBar(
   stable title: String
   stable onMenuClick: Function0<Unit>
@@ -273,26 +187,3 @@ restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthScree
 )
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthScreenSignInPreview()
 restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun AuthScreenSignUpPreview()
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun DashboardScreen(
-  stable user: User?
-  unstable todos: List<Todo>
-  unstable projects: List<Project>
-  stable currentView: ViewType
-  stable selectedProjectId: String
-  stable onViewChange: Function2<ViewType, String?, Unit>
-  stable onAddTodo: Function1<CreateTodoInput, Unit>
-  stable onUpdateTodo: Function2<String, Todo, Unit>
-  stable onDeleteTodo: Function1<String, Unit>
-  stable onToggleTodo: Function1<String, Unit>
-  stable onAddProject: Function2<String, String, Unit>
-  stable onDeleteProject: Function1<String, Unit>
-  unused stable onShowStats: Function0<Unit>
-  stable onSignOut: Function0<Unit>
-  stable modifier: Modifier? = @static Companion
-)
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun DashboardScreenPreview()
-restartable skippable scheme("[0, [0]]") fun MiniTodoTheme(
-  stable darkTheme: Boolean = @dynamic isSystemInDarkTheme($composer, 0)
-  stable dynamicColor: Boolean = @static false
-  stable content: Function2<Composer, Int, Unit>
-)

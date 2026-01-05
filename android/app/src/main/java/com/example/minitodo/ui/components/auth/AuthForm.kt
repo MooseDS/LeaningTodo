@@ -11,20 +11,32 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.minitodo.ui.theme.MiniTodoTheme
 
+@Immutable
+data class AuthFormUiState(
+    val email: String,
+    val password: String,
+    val nickname: String,
+    val mode: AuthMode
+)
+
+@Immutable
+data class AuthFormCallbacks(
+    val onEmailChange: (String) -> Unit,
+    val onPasswordChange: (String) -> Unit,
+    val onNicknameChange: (String) -> Unit
+)
+
 @Composable
 fun AuthForm(
-    email: String,
-    password: String,
-    nickname: String,
-    onEmailChange: (String) -> Unit,
-    onPasswordChange: (String) -> Unit,
-    onNicknameChange: (String) -> Unit,
-    mode: AuthMode,
+    uiState: AuthFormUiState,
+    callbacks: AuthFormCallbacks,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -32,8 +44,8 @@ fun AuthForm(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         OutlinedTextField(
-            value = email,
-            onValueChange = onEmailChange,
+            value = uiState.email,
+            onValueChange = callbacks.onEmailChange,
             label = { Text("이메일") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -47,8 +59,8 @@ fun AuthForm(
         )
 
         OutlinedTextField(
-            value = password,
-            onValueChange = onPasswordChange,
+            value = uiState.password,
+            onValueChange = callbacks.onPasswordChange,
             label = { Text("비밀번호") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -61,10 +73,10 @@ fun AuthForm(
             }
         )
 
-        if (mode == AuthMode.SignUp) {
+        if (uiState.mode == AuthMode.SignUp) {
             OutlinedTextField(
-                value = nickname,
-                onValueChange = onNicknameChange,
+                value = uiState.nickname,
+                onValueChange = callbacks.onNicknameChange,
                 label = { Text("사용자명") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
@@ -85,13 +97,17 @@ fun AuthForm(
 fun AuthFormSignInPreview() {
     MiniTodoTheme {
         AuthForm(
-            email = "",
-            password = "",
-            nickname = "",
-            onEmailChange = {},
-            onPasswordChange = {},
-            onNicknameChange = {},
-            mode = AuthMode.SignIn,
+            uiState = AuthFormUiState(
+                email = "",
+                password = "",
+                nickname = "",
+                mode = AuthMode.SignIn
+            ),
+            callbacks = AuthFormCallbacks(
+                onEmailChange = {},
+                onPasswordChange = {},
+                onNicknameChange = {}
+            ),
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -102,13 +118,17 @@ fun AuthFormSignInPreview() {
 fun AuthFormSignUpPreview() {
     MiniTodoTheme {
         AuthForm(
-            email = "",
-            password = "",
-            nickname = "",
-            onEmailChange = {},
-            onPasswordChange = {},
-            onNicknameChange = {},
-            mode = AuthMode.SignUp,
+            uiState = AuthFormUiState(
+                email = "",
+                password = "",
+                nickname = "",
+                mode = AuthMode.SignUp
+            ),
+            callbacks = AuthFormCallbacks(
+                onEmailChange = {},
+                onPasswordChange = {},
+                onNicknameChange = {}
+            ),
             modifier = Modifier.fillMaxWidth()
         )
     }

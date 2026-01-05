@@ -7,6 +7,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -14,29 +16,34 @@ import androidx.compose.ui.unit.dp
 import com.example.minitodo.ui.theme.MiniTodoTheme
 import com.example.minitodo.ui.theme.Red500
 
+@Immutable
+data class AuthSubmitButtonUiState(
+    val mode: AuthMode,
+    val enabled: Boolean = true,
+    val isLoading: Boolean = false
+)
+
 @Composable
 fun AuthSubmitButton(
-    mode: AuthMode,
+    uiState: AuthSubmitButtonUiState,
     onClick: () -> Unit,
-    enabled: Boolean = true,
-    isLoading: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Button(
         onClick = onClick,
-        enabled = enabled && !isLoading,
+        enabled = uiState.enabled && !uiState.isLoading,
         modifier = modifier.fillMaxWidth(),
         colors = ButtonDefaults.buttonColors(
             containerColor = Red500
         )
     ) {
-        if (isLoading) {
+        if (uiState.isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(20.dp),
                 color = Color.White
             )
         } else {
-            Text(if (mode == AuthMode.SignIn) "로그인" else "회원가입")
+            Text(if (uiState.mode == AuthMode.SignIn) "로그인" else "회원가입")
         }
     }
 }
@@ -46,10 +53,12 @@ fun AuthSubmitButton(
 fun AuthSubmitButtonSignInPreview() {
     MiniTodoTheme {
         AuthSubmitButton(
-            mode = AuthMode.SignIn,
+            uiState = AuthSubmitButtonUiState(
+                mode = AuthMode.SignIn,
+                enabled = true,
+                isLoading = false
+            ),
             onClick = {},
-            enabled = true,
-            isLoading = false,
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -60,10 +69,12 @@ fun AuthSubmitButtonSignInPreview() {
 fun AuthSubmitButtonSignUpPreview() {
     MiniTodoTheme {
         AuthSubmitButton(
-            mode = AuthMode.SignUp,
+            uiState = AuthSubmitButtonUiState(
+                mode = AuthMode.SignUp,
+                enabled = true,
+                isLoading = false
+            ),
             onClick = {},
-            enabled = true,
-            isLoading = false,
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -74,10 +85,12 @@ fun AuthSubmitButtonSignUpPreview() {
 fun AuthSubmitButtonLoadingPreview() {
     MiniTodoTheme {
         AuthSubmitButton(
-            mode = AuthMode.SignIn,
+            uiState = AuthSubmitButtonUiState(
+                mode = AuthMode.SignIn,
+                enabled = true,
+                isLoading = true
+            ),
             onClick = {},
-            enabled = true,
-            isLoading = true,
             modifier = Modifier.fillMaxWidth()
         )
     }
