@@ -1,0 +1,119 @@
+package com.example.minitodo.ui.components.project
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.minitodo.ui.theme.*
+import com.example.minitodo.utils.Constants
+
+@Composable
+fun AddProjectForm(
+    projectName: String,
+    selectedColor: Color,
+    onProjectNameChange: (String) -> Unit,
+    onColorSelect: (Color) -> Unit,
+    onAdd: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        ),
+        border = BorderStroke(width = 1.dp, color = Color.Gray),
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedTextField(
+                value = projectName,
+                onValueChange = onProjectNameChange,
+                label = { Text("프로젝트 이름") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("프로젝트 이름") }
+            )
+
+            // Color Picker
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Constants.PROJECT_COLORS.forEach { color ->
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .background(color = color, shape = CircleShape)
+                            .clickable { onColorSelect(color) }
+                            .then(
+                                if (selectedColor == color) {
+                                    Modifier.border(
+                                        width = 2.dp,
+                                        color = Neutral400,
+                                        shape = CircleShape
+                                    )
+                                } else {
+                                    Modifier
+                                }
+                            )
+                    )
+                }
+            }
+
+            // Actions
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = onAdd,
+                    enabled = projectName.trim().isNotEmpty(),
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Red500
+                    )
+                ) {
+                    Text("추가")
+                }
+                OutlinedButton(
+                    onClick = onCancel,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("취소")
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AddProjectFormPreview() {
+    MiniTodoTheme {
+        AddProjectForm(
+            projectName = "",
+            selectedColor = Constants.PROJECT_COLORS[0],
+            onProjectNameChange = {},
+            onColorSelect = {},
+            onAdd = {},
+            onCancel = {}
+        )
+    }
+}
+
+

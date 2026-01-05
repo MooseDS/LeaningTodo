@@ -1,21 +1,16 @@
 package com.example.minitodo.ui.screens
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.example.minitodo.data.model.*
-import com.example.minitodo.ui.components.*
-import com.example.minitodo.ui.theme.*
+import com.example.minitodo.ui.components.Sidebar
+import com.example.minitodo.ui.components.StatsPanel
+import com.example.minitodo.ui.components.dashboard.DashboardContent
+import com.example.minitodo.ui.theme.MiniTodoTheme
 import java.text.SimpleDateFormat
 import java.util.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     user: User?,
@@ -60,6 +55,14 @@ fun DashboardScreen(
 
     val completedCount = todos.count { it.completed }
 
+    val defaultProjectId = remember(currentView, selectedProjectId, projects) {
+        if (currentView == ViewType.PROJECT) {
+            selectedProjectId
+        } else {
+            projects.firstOrNull()?.id ?: ""
+        }
+    }
+
     Sidebar(
         user = user,
         projects = projects,
@@ -81,59 +84,26 @@ fun DashboardScreen(
         isOpen = isSidebarOpen,
         onClose = { isSidebarOpen = false },
         content = {
-            Scaffold(
-                modifier = modifier.fillMaxSize(),
-                topBar = {
-                    TopAppBar(
-                        title = { Text(viewTitle) },
-                        navigationIcon = {
-                            IconButton(onClick = { isSidebarOpen = true }) {
-                                Icon(
-                                    imageVector = Icons.Default.Menu,
-                                    contentDescription = "메뉴"
-                                )
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = Color.White
-                        )
-                    )
-                }
-            ) { paddingValues ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .padding(16.dp)
-                ) {
-                    TodoList(
-                        todos = filteredTodos,
-                        projects = projects,
-                        onToggle = onToggleTodo,
-                        onUpdate = onUpdateTodo,
-                        onDelete = onDeleteTodo,
-                        modifier = Modifier.weight(1f)
-                    )
+            DashboardContent(
+                title = viewTitle,
+                todos = filteredTodos,
+                projects = projects,
+                defaultProjectId = defaultProjectId,
+                onMenuClick = { isSidebarOpen = true },
+                onToggleTodo = onToggleTodo,
+                onUpdateTodo = onUpdateTodo,
+                onDeleteTodo = onDeleteTodo,
+                onAddTodo = onAddTodo,
+                modifier = modifier
+            )
 
-                    TodoForm(
-                        projects = projects,
-                        defaultProjectId = if (currentView == ViewType.PROJECT) {
-                            selectedProjectId
-                        } else {
-                            projects.firstOrNull()?.id ?: ""
-                        },
-                        onAdd = onAddTodo
-                    )
-                }
-
-                // Stats Panel
-                if (showStats) {
-                    StatsPanel(
-                        todos = todos,
-                        projects = projects,
-                        onClose = { showStats = false }
-                    )
-                }
+            // Stats Panel
+            if (showStats) {
+                StatsPanel(
+                    todos = todos,
+                    projects = projects,
+                    onClose = { showStats = false }
+                )
             }
         }
     )

@@ -1,26 +1,18 @@
 package com.example.minitodo.ui.components
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.minitodo.data.model.Project
 import com.example.minitodo.data.model.ViewType
+import com.example.minitodo.ui.components.project.AddProjectForm
+import com.example.minitodo.ui.components.project.ProjectItem
+import com.example.minitodo.ui.components.project.ProjectListHeader
 import com.example.minitodo.ui.theme.*
 import com.example.minitodo.utils.Constants
-import androidx.core.graphics.toColorInt
 
 @Composable
 fun ProjectList(
@@ -38,43 +30,11 @@ fun ProjectList(
     var selectedColor by remember { mutableStateOf(Constants.PROJECT_COLORS[0]) }
 
     Column(modifier = modifier) {
-        // Header
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                modifier = Modifier.clickable { isExpanded = !isExpanded },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = if (isExpanded) Icons.Default.ExpandMore else Icons.Default.ChevronRight,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = Neutral600
-                )
-                Text(
-                    text = "프로젝트",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Neutral600
-                )
-            }
-            IconButton(
-                onClick = { showAddForm = !showAddForm },
-                modifier = Modifier.size(32.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "프로젝트 추가",
-                    modifier = Modifier.size(16.dp),
-                    tint = Neutral500
-                )
-            }
-        }
+        ProjectListHeader(
+            isExpanded = isExpanded,
+            onExpandToggle = { isExpanded = !isExpanded },
+            onAddClick = { showAddForm = !showAddForm }
+        )
 
         if (isExpanded) {
             Column(
@@ -100,7 +60,7 @@ fun ProjectList(
                             if (newProjectName.trim().isNotEmpty()) {
                                 onAddProject(
                                     newProjectName.trim(),
-                                    com.example.minitodo.utils.Constants.colorToHex(selectedColor)
+                                    Constants.colorToHex(selectedColor)
                                 )
                                 newProjectName = ""
                                 showAddForm = false
@@ -112,161 +72,6 @@ fun ProjectList(
                             newProjectName = ""
                         }
                     )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProjectItem(
-    project: Project,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    onDelete: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var showDelete by remember { mutableStateOf(false) }
-
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(8.dp),
-        color = if (isSelected) Red50 else Color.Transparent,
-        contentColor = if (isSelected) Red600 else Neutral700
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Tag,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = Color(project.color.toColorInt())
-                )
-                Text(
-                    text = project.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (project.todoCount > 0) {
-                    Text(
-                        text = project.todoCount.toString(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Neutral500
-                    )
-                }
-                IconButton(
-                    onClick = { onDelete() },
-                    modifier = Modifier.size(24.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "삭제",
-                        modifier = Modifier.size(12.dp),
-                        tint = Neutral400
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AddProjectForm(
-    projectName: String,
-    selectedColor: Color,
-    onProjectNameChange: (String) -> Unit,
-    onColorSelect: (Color) -> Unit,
-    onAdd: () -> Unit,
-    onCancel: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        border = BorderStroke(width = 1.dp, color = Color.Gray), // 또는 CardDefaults.outlinedCardBorder() 사용
-        shape = RoundedCornerShape(8.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            OutlinedTextField(
-                value = projectName,
-                onValueChange = onProjectNameChange,
-                label = { Text("프로젝트 이름") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                placeholder = { Text("프로젝트 이름") }
-            )
-
-            // Color Picker
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Constants.PROJECT_COLORS.forEach { color ->
-                    Box(
-                        modifier = Modifier
-                            .size(24.dp)
-                            .background(color = color, shape = CircleShape)
-                            .clickable { onColorSelect(color) }
-                            .then(
-                                if (selectedColor == color) {
-                                    Modifier.border(
-                                        width = 2.dp,
-                                        color = Neutral400,
-                                        shape = CircleShape
-                                    )
-                                } else {
-                                    Modifier
-                                }
-                            )
-                    )
-                }
-            }
-
-            // Actions
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Button(
-                    onClick = onAdd,
-                    enabled = projectName.trim().isNotEmpty(),
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Red500
-                    )
-                ) {
-                    Text("추가")
-                }
-                OutlinedButton(
-                    onClick = onCancel,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("취소")
                 }
             }
         }

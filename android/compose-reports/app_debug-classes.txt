@@ -1,0 +1,77 @@
+stable class MainActivity {
+  <runtime stability> = Stable
+}
+stable class Project {
+  stable val id: String
+  stable val userId: String
+  stable val name: String
+  stable val color: String
+  stable val createdAt: String
+  stable val todoCount: Int
+  <runtime stability> = Stable
+}
+stable class CreateProjectInput {
+  stable val userId: String
+  stable val name: String
+  stable val color: String
+  <runtime stability> = Stable
+}
+stable class Todo {
+  stable val id: String
+  stable val userId: String
+  stable val title: String
+  stable val description: String?
+  stable val projectId: String
+  stable val priority: Int
+  stable val completed: Boolean
+  stable val dueDate: String?
+  stable val createdAt: String
+  <runtime stability> = Stable
+}
+stable class CreateTodoInput {
+  stable val userId: String
+  stable val title: String
+  stable val description: String?
+  stable val projectId: String
+  stable val priority: Int
+  stable val completed: Boolean
+  stable val dueDate: String?
+  <runtime stability> = Stable
+}
+stable class UpdateTodoInput {
+  stable val title: String?
+  stable val description: String?
+  stable val projectId: String?
+  stable val priority: Int?
+  stable val completed: Boolean?
+  stable val dueDate: String?
+  <runtime stability> = Stable
+}
+stable class User {
+  stable val id: String
+  stable val email: String
+  stable val username: String?
+  stable val displayName: String?
+  <runtime stability> = Stable
+}
+stable class ProjectStats {
+  stable val project: Project
+  stable val completed: Int
+  stable val active: Int
+  stable val total: Int
+  <runtime stability> = Stable
+}
+unstable class Constants {
+  unstable val PROJECT_COLORS: List<Color>
+  unstable val PRIORITY_COLORS: Map<Int, Color>
+  unstable val PRIORITY_LABELS: Map<Int, String>
+  unstable val PRIORITY_OPTIONS: List<PriorityOption>
+  stable val DEFAULT_PROJECT: Project
+  <runtime stability> = Unstable
+}
+stable class PriorityOption {
+  stable val value: Int
+  stable val label: String
+  stable val color: Color
+  <runtime stability> = Stable
+}

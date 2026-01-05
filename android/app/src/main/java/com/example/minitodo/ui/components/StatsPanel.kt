@@ -1,26 +1,23 @@
 package com.example.minitodo.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.minitodo.data.model.Project
 import com.example.minitodo.data.model.Todo
+import com.example.minitodo.ui.components.stats.PriorityStatItem
+import com.example.minitodo.ui.components.stats.ProjectStatItem
+import com.example.minitodo.ui.components.stats.ProjectStats
+import com.example.minitodo.ui.components.stats.StatCard
+import com.example.minitodo.ui.components.stats.StatsHeader
 import com.example.minitodo.ui.theme.*
-import com.example.minitodo.utils.Constants
-import androidx.core.graphics.toColorInt
-import androidx.palette.graphics.Target
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,23 +63,7 @@ fun StatsPanel(
                 .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            // Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "통계",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                IconButton(onClick = onClose) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "닫기"
-                    )
-                }
-            }
+            StatsHeader(onClose = onClose)
 
             // Overview Stats
             Row(
@@ -176,172 +157,6 @@ fun StatsPanel(
     }
 }
 
-@Composable
-private fun StatCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    value: String,
-    gradientColors: List<Color>,
-    iconColor: Color,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.height(120.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = gradientColors[0]
-        )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = iconColor
-                )
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Neutral600
-                )
-            }
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineLarge,
-                color = Neutral900
-            )
-        }
-    }
-}
-
-@Composable
-private fun PriorityStatItem(
-    priority: Int,
-    label: String,
-    count: Int,
-    color: Color,
-    backgroundColor: Color,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        color = backgroundColor
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(12.dp)
-                        .background(color = color, shape = androidx.compose.foundation.shape.CircleShape)
-                )
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Neutral700
-                )
-            }
-            Text(
-                text = count.toString(),
-                style = MaterialTheme.typography.bodyLarge,
-                color = Neutral900
-            )
-        }
-    }
-}
-
-@Composable
-private fun ProjectStatItem(
-    stats: ProjectStats,
-    modifier: Modifier = Modifier
-) {
-    val progress = if (stats.total > 0) {
-        stats.completed.toFloat() / stats.total.toFloat()
-    } else {
-        0f
-    }
-
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        color = Neutral50
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .background(
-                                color = Color(android.graphics.Color.parseColor(stats.project.color)),
-                                shape = androidx.compose.foundation.shape.CircleShape
-                            )
-                    )
-                    Text(
-                        text = stats.project.name,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Neutral900
-                    )
-                }
-                Text(
-                    text = "${stats.completed}/${stats.total}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Neutral600
-                )
-            }
-
-            if (stats.total > 0) {
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(8.dp)
-                                    .clip(RoundedCornerShape(4.dp)),
-                    color = Color(stats.project.color.toColorInt()),
-                    trackColor = Neutral200,
-                    strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
-                )
-            }
-        }
-    }
-}
-
-private data class ProjectStats(
-    val project: Project,
-    val completed: Int,
-    val active: Int,
-    val total: Int
-)
 
 @Preview(showBackground = true)
 @Composable
@@ -411,22 +226,7 @@ fun StatsPanelPreview() {
                 .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "통계",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                IconButton(onClick = {}) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "닫기"
-                    )
-                }
-            }
+            StatsHeader(onClose = {})
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
