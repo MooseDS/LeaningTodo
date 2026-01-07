@@ -11,11 +11,13 @@ import com.example.minitodo.data.model.Project
 import com.example.minitodo.data.model.Todo
 import com.example.minitodo.ui.theme.MiniTodoTheme
 import com.example.minitodo.ui.theme.Neutral400
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 
 @Composable
 fun TodoList(
-    todos: List<Todo>,
-    projects: List<Project>,
+    todos: ImmutableList<Todo>,
+    projects: ImmutableList<Project>,
     onToggle: (String) -> Unit,
     onUpdate: (String, Todo) -> Unit,
     onDelete: (String) -> Unit,
@@ -97,9 +99,10 @@ fun TodoListPreview() {
         )
     )
     MiniTodoTheme {
-        TodoList(sampleTodos, sampleProjects, {}, {_,_ -> }, {})
+        TodoList(sampleTodos.toImmutableList(), sampleProjects.toImmutableList(), {}, {_,_ -> }, {})
     }
 }
+
 
 
 

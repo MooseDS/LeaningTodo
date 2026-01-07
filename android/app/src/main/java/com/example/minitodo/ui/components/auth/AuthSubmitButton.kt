@@ -8,7 +8,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -48,7 +47,7 @@ fun AuthSubmitButton(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Light Mode - Sign In")
 @Composable
 fun AuthSubmitButtonSignInPreview() {
     MiniTodoTheme {
@@ -58,13 +57,27 @@ fun AuthSubmitButtonSignInPreview() {
                 enabled = true,
                 isLoading = false
             ),
-            onClick = {},
-            modifier = Modifier.fillMaxWidth()
+            onClick = {}
         )
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Dark Mode - Sign In")
+@Composable
+fun AuthSubmitButtonSignInDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
+        AuthSubmitButton(
+            uiState = AuthSubmitButtonUiState(
+                mode = AuthMode.SignIn,
+                enabled = true,
+                isLoading = false
+            ),
+            onClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Light Mode - Sign Up")
 @Composable
 fun AuthSubmitButtonSignUpPreview() {
     MiniTodoTheme {
@@ -74,13 +87,27 @@ fun AuthSubmitButtonSignUpPreview() {
                 enabled = true,
                 isLoading = false
             ),
-            onClick = {},
-            modifier = Modifier.fillMaxWidth()
+            onClick = {}
         )
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Dark Mode - Sign Up")
+@Composable
+fun AuthSubmitButtonSignUpDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
+        AuthSubmitButton(
+            uiState = AuthSubmitButtonUiState(
+                mode = AuthMode.SignUp,
+                enabled = true,
+                isLoading = false
+            ),
+            onClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Light Mode - Loading")
 @Composable
 fun AuthSubmitButtonLoadingPreview() {
     MiniTodoTheme {
@@ -90,10 +117,22 @@ fun AuthSubmitButtonLoadingPreview() {
                 enabled = true,
                 isLoading = true
             ),
-            onClick = {},
-            modifier = Modifier.fillMaxWidth()
+            onClick = {}
         )
     }
 }
 
-
+@Preview(showBackground = true, name = "Dark Mode - Loading")
+@Composable
+fun AuthSubmitButtonLoadingDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
+        AuthSubmitButton(
+            uiState = AuthSubmitButtonUiState(
+                mode = AuthMode.SignIn,
+                enabled = true,
+                isLoading = true
+            ),
+            onClick = {}
+        )
+    }
+}

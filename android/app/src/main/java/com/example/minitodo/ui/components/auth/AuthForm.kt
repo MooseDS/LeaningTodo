@@ -12,7 +12,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -92,7 +91,7 @@ fun AuthForm(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Light Mode - Sign In")
 @Composable
 fun AuthFormSignInPreview() {
     MiniTodoTheme {
@@ -107,13 +106,32 @@ fun AuthFormSignInPreview() {
                 onEmailChange = {},
                 onPasswordChange = {},
                 onNicknameChange = {}
-            ),
-            modifier = Modifier.fillMaxWidth()
+            )
         )
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Dark Mode - Sign In")
+@Composable
+fun AuthFormSignInDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
+        AuthForm(
+            uiState = AuthFormUiState(
+                email = "",
+                password = "",
+                nickname = "",
+                mode = AuthMode.SignIn
+            ),
+            callbacks = AuthFormCallbacks(
+                onEmailChange = {},
+                onPasswordChange = {},
+                onNicknameChange = {}
+            )
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Light Mode - Sign Up")
 @Composable
 fun AuthFormSignUpPreview() {
     MiniTodoTheme {
@@ -128,10 +146,27 @@ fun AuthFormSignUpPreview() {
                 onEmailChange = {},
                 onPasswordChange = {},
                 onNicknameChange = {}
-            ),
-            modifier = Modifier.fillMaxWidth()
+            )
         )
     }
 }
 
-
+@Preview(showBackground = true, name = "Dark Mode - Sign Up")
+@Composable
+fun AuthFormSignUpDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
+        AuthForm(
+            uiState = AuthFormUiState(
+                email = "",
+                password = "",
+                nickname = "",
+                mode = AuthMode.SignUp
+            ),
+            callbacks = AuthFormCallbacks(
+                onEmailChange = {},
+                onPasswordChange = {},
+                onNicknameChange = {}
+            )
+        )
+    }
+}

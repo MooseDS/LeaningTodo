@@ -1,4 +1,3 @@
 package,name,composable,skippable,restartable,readonly,inline,isLambda,hasDefaults,defaultsGroup,groups,calls,
-com.example.minitodo.ui.components.auth.AuthCard,AuthCard,1,1,1,0,0,0,0,0,1,2,
-com.example.minitodo.ui.components.auth.AuthCardSignInPreview,AuthCardSignInPreview,1,1,1,0,0,0,0,0,1,1,
-com.example.minitodo.ui.components.auth.AuthCardSignUpPreview,AuthCardSignUpPreview,1,1,1,0,0,0,0,0,1,1,
+com.example.minitodo.ui.components.todo.TodoEditForm,TodoEditForm,1,0,1,0,0,0,0,0,1,3,
+com.example.minitodo.ui.components.todo.TodoEditFormPreview,TodoEditFormPreview,1,1,1,0,0,0,0,0,1,1,

@@ -195,7 +195,7 @@ fun TodoEditForm(
 @Preview(showBackground = true)
 @Composable
 fun TodoEditFormPreview() {
-    MiniTodoTheme {
+    MiniTodoTheme() {
         val sampleProjects = listOf(
             Project(
                 id = "1",
@@ -223,5 +223,6 @@ fun TodoEditFormPreview() {
         )
     }
 }
+
 
 

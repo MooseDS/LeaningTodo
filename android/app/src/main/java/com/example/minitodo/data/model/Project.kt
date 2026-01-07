@@ -1,5 +1,8 @@
 package com.example.minitodo.data.model
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 data class Project(
     val id: String,
     val userId: String,
@@ -20,7 +23,4 @@ enum class ViewType {
     ALL,
     PROJECT
 }
-
-
-
 

@@ -30,8 +30,8 @@ fun ProjectItem(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(8.dp),
-        color = if (isSelected) Red50 else Color.Transparent,
-        contentColor = if (isSelected) Red600 else Neutral700
+        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+        contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     ) {
         Row(
             modifier = Modifier
@@ -66,7 +66,7 @@ fun ProjectItem(
                     Text(
                         text = project.todoCount.toString(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Neutral500
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 IconButton(
@@ -77,7 +77,7 @@ fun ProjectItem(
                         imageVector = Icons.Default.Delete,
                         contentDescription = "삭제",
                         modifier = Modifier.size(12.dp),
-                        tint = Neutral400
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -85,7 +85,7 @@ fun ProjectItem(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Light Mode - Selected")
 @Composable
 fun ProjectItemPreview() {
     MiniTodoTheme {
@@ -97,7 +97,7 @@ fun ProjectItemPreview() {
             createdAt = "2024-01-01",
             todoCount = 3
         )
-        
+
         ProjectItem(
             project = sampleProject,
             isSelected = true,
@@ -107,7 +107,29 @@ fun ProjectItemPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Dark Mode - Selected")
+@Composable
+fun ProjectItemDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
+        val sampleProject = Project(
+            id = "1",
+            userId = "1",
+            name = "프로젝트 1",
+            color = "#EF4444",
+            createdAt = "2024-01-01",
+            todoCount = 3
+        )
+
+        ProjectItem(
+            project = sampleProject,
+            isSelected = true,
+            onClick = {},
+            onDelete = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Light Mode - Unselected")
 @Composable
 fun ProjectItemUnselectedPreview() {
     MiniTodoTheme {
@@ -119,7 +141,7 @@ fun ProjectItemUnselectedPreview() {
             createdAt = "2024-01-02",
             todoCount = 0
         )
-        
+
         ProjectItem(
             project = sampleProject,
             isSelected = false,
@@ -129,4 +151,25 @@ fun ProjectItemUnselectedPreview() {
     }
 }
 
+@Preview(showBackground = true, name = "Dark Mode - Unselected")
+@Composable
+fun ProjectItemUnselectedDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
+        val sampleProject = Project(
+            id = "1",
+            userId = "1",
+            name = "프로젝트 2",
+            color = "#2563EB",
+            createdAt = "2024-01-02",
+            todoCount = 0
+        )
+
+        ProjectItem(
+            project = sampleProject,
+            isSelected = false,
+            onClick = {},
+            onDelete = {}
+        )
+    }
+}
 

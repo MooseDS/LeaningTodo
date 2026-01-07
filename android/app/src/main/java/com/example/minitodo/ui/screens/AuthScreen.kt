@@ -55,7 +55,7 @@ fun AuthScreen(
     )
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Light Mode")
 @Composable
 fun AuthScreenSignInPreview() {
     MiniTodoTheme {
@@ -67,33 +67,14 @@ fun AuthScreenSignInPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Dark Mode")
 @Composable
-fun AuthScreenSignUpPreview() {
-    MiniTodoTheme {
-        var authState by remember { mutableStateOf(AuthUiState()) }
-        val actions = remember {
-            AuthActions(
-                onEmailChange = { authState = authState.copy(email = it) },
-                onPasswordChange = { authState = authState.copy(password = it) },
-                onNicknameChange = { authState = authState.copy(nickname = it) },
-                onSignIn = {},
-                onSignUp = {},
-                onGoogleSignIn = {},
-                onModeToggle = {
-                    val newMode = if (authState.mode == AuthMode.SignIn) AuthMode.SignUp else AuthMode.SignIn
-                    // 모드 전환 시 입력 필드 초기화
-                    authState =
-                        AuthUiState(mode = newMode)
-                }
-            )
-        }
-
-        AuthCard(
-            uiState = authState,
-            actions = actions
+fun AuthScreenSignInDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
+        AuthScreen(
+            onSignIn = { _, _ -> },
+            onSignUp = { _, _, _ -> },
+            onGoogleSignIn = {}
         )
     }
 }
-
-

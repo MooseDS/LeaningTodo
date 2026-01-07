@@ -21,12 +21,14 @@ import com.example.minitodo.ui.components.todo.TodoEditForm
 import com.example.minitodo.ui.components.todo.TodoMetadata
 import com.example.minitodo.ui.theme.*
 import com.example.minitodo.utils.Constants
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodoItem(
     todo: Todo,
-    projects: List<Project>,
+    projects: ImmutableList<Project>,
     onToggle: (String) -> Unit,
     onUpdate: (String, Todo) -> Unit,
     onDelete: (String) -> Unit,
@@ -189,7 +191,7 @@ fun TodoItemPreview() {
         
         TodoItem(
             todo = sampleTodo,
-            projects = sampleProjects,
+            projects = sampleProjects.toImmutableList(),
             onToggle = {},
             onUpdate = { _, _ -> },
             onDelete = {}
@@ -223,7 +225,7 @@ fun TodoItemCompletedPreview() {
         
         TodoItem(
             todo = sampleTodo,
-            projects = sampleProjects,
+            projects = sampleProjects.toImmutableList(),
             onToggle = {},
             onUpdate = { _, _ -> },
             onDelete = {}

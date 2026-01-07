@@ -29,9 +29,9 @@ fun AddProjectForm(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface
         ),
-        border = BorderStroke(width = 1.dp, color = Color.Gray),
+        border = BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outline),
         shape = RoundedCornerShape(8.dp)
     ) {
         Column(
@@ -64,7 +64,7 @@ fun AddProjectForm(
                                 if (selectedColor == color) {
                                     Modifier.border(
                                         width = 2.dp,
-                                        color = Neutral400,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         shape = CircleShape
                                     )
                                 } else {
@@ -101,7 +101,7 @@ fun AddProjectForm(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Light Mode")
 @Composable
 fun AddProjectFormPreview() {
     MiniTodoTheme {
@@ -116,4 +116,18 @@ fun AddProjectFormPreview() {
     }
 }
 
+@Preview(showBackground = true, name = "Dark Mode")
+@Composable
+fun AddProjectFormDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
+        AddProjectForm(
+            projectName = "",
+            selectedColor = Constants.PROJECT_COLORS[0],
+            onProjectNameChange = {},
+            onColorSelect = {},
+            onAdd = {},
+            onCancel = {}
+        )
+    }
+}
 

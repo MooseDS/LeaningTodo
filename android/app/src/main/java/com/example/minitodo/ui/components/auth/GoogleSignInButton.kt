@@ -6,15 +6,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.minitodo.ui.theme.MiniTodoTheme
-import com.example.minitodo.ui.theme.Neutral900
 
 @Immutable
 data class GoogleSignInButtonUiState(
@@ -32,7 +31,7 @@ fun GoogleSignInButton(
         modifier = modifier.fillMaxWidth(),
         enabled = uiState.enabled,
         colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = Neutral900
+            contentColor = MaterialTheme.colorScheme.onSurface
         )
     ) {
         Text("G", style = MaterialTheme.typography.titleMedium)
@@ -41,7 +40,7 @@ fun GoogleSignInButton(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Light Mode")
 @Composable
 fun GoogleSignInButtonPreview() {
     MiniTodoTheme {
@@ -53,4 +52,16 @@ fun GoogleSignInButtonPreview() {
     }
 }
 
-
+@Preview(showBackground = true, name = "Dark Mode")
+@Composable
+fun GoogleSignInButtonDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
+        Surface {
+            GoogleSignInButton(
+                uiState = GoogleSignInButtonUiState(enabled = true),
+                onClick = {},
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}

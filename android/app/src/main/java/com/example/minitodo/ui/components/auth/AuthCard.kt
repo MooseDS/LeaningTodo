@@ -6,19 +6,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.minitodo.ui.theme.MiniTodoTheme
-import com.example.minitodo.ui.theme.Neutral100
-import com.example.minitodo.ui.theme.Red50
 
 @Immutable
 data class AuthUiState(
@@ -65,9 +61,7 @@ fun AuthCard(
         modifier = modifier
             .fillMaxSize()
             .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(Red50, Neutral100)
-                )
+                color = MaterialTheme.colorScheme.background
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -78,7 +72,7 @@ fun AuthCard(
                 .widthIn(max = 400.dp),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
-                containerColor = Color.White
+                containerColor = MaterialTheme.colorScheme.surface
             )
         ) {
             Column(
@@ -132,24 +126,20 @@ fun AuthCard(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Light Mode - Sign In")
 @Composable
 fun AuthCardSignInPreview() {
     MiniTodoTheme {
         AuthCard(
             uiState = AuthUiState(
-                mode = AuthMode.SignIn,
-                email = "",
-                password = "",
-                nickname = "",
-                isLoading = false
+                mode = AuthMode.SignIn
             ),
             actions = AuthActions(
                 onEmailChange = {},
                 onPasswordChange = {},
                 onNicknameChange = {},
-                onSignIn = { -> },
-                onSignUp = { -> },
+                onSignIn = {}, 
+                onSignUp = {}, 
                 onGoogleSignIn = {},
                 onModeToggle = {}
             )
@@ -157,24 +147,41 @@ fun AuthCardSignInPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Dark Mode - Sign In")
+@Composable
+fun AuthCardSignInDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
+        AuthCard(
+            uiState = AuthUiState(
+                mode = AuthMode.SignIn
+            ),
+            actions = AuthActions(
+                onEmailChange = {},
+                onPasswordChange = {},
+                onNicknameChange = {},
+                onSignIn = {}, 
+                onSignUp = {}, 
+                onGoogleSignIn = {},
+                onModeToggle = {}
+            )
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Light Mode - Sign Up")
 @Composable
 fun AuthCardSignUpPreview() {
     MiniTodoTheme {
         AuthCard(
             uiState = AuthUiState(
-                mode = AuthMode.SignUp,
-                email = "",
-                password = "",
-                nickname = "",
-                isLoading = false
+                mode = AuthMode.SignUp
             ),
             actions = AuthActions(
                 onEmailChange = {},
                 onPasswordChange = {},
                 onNicknameChange = {},
-                onSignIn = { -> },
-                onSignUp = { -> },
+                onSignIn = {}, 
+                onSignUp = {}, 
                 onGoogleSignIn = {},
                 onModeToggle = {}
             )
@@ -182,4 +189,23 @@ fun AuthCardSignUpPreview() {
     }
 }
 
-
+@Preview(showBackground = true, name = "Dark Mode - Sign Up")
+@Composable
+fun AuthCardSignUpDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
+        AuthCard(
+            uiState = AuthUiState(
+                mode = AuthMode.SignUp
+            ),
+            actions = AuthActions(
+                onEmailChange = {},
+                onPasswordChange = {},
+                onNicknameChange = {},
+                onSignIn = {}, 
+                onSignUp = {}, 
+                onGoogleSignIn = {},
+                onModeToggle = {}
+            )
+        )
+    }
+}

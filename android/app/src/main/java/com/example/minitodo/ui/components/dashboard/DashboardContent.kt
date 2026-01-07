@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -11,27 +13,39 @@ import com.example.minitodo.data.model.*
 import com.example.minitodo.ui.components.TodoForm
 import com.example.minitodo.ui.components.TodoList
 import com.example.minitodo.ui.theme.MiniTodoTheme
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
+
+@Immutable
+data class DashboardContentUiState(
+    val title: String,
+    val todos: ImmutableList<Todo>,
+    val projects: ImmutableList<Project>,
+    val defaultProjectId: String
+)
+
+@Immutable
+data class DashboardContentActions(
+    val onMenuClick: () -> Unit,
+    val onToggleTodo: (String) -> Unit,
+    val onUpdateTodo: (String, Todo) -> Unit,
+    val onDeleteTodo: (String) -> Unit,
+    val onAddTodo: (CreateTodoInput) -> Unit
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardContent(
-    title: String,
-    todos: List<Todo>,
-    projects: List<Project>,
-    defaultProjectId: String,
-    onMenuClick: () -> Unit,
-    onToggleTodo: (String) -> Unit,
-    onUpdateTodo: (String, Todo) -> Unit,
-    onDeleteTodo: (String) -> Unit,
-    onAddTodo: (CreateTodoInput) -> Unit,
+    uiState: DashboardContentUiState,
+    actions: DashboardContentActions,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             DashboardTopBar(
-                title = title,
-                onMenuClick = onMenuClick
+                title = uiState.title,
+                onMenuClick = actions.onMenuClick
             )
         }
     ) { paddingValues ->
@@ -42,18 +56,18 @@ fun DashboardContent(
                 .padding(16.dp)
         ) {
             TodoList(
-                todos = todos,
-                projects = projects,
-                onToggle = onToggleTodo,
-                onUpdate = onUpdateTodo,
-                onDelete = onDeleteTodo,
+                todos = uiState.todos,
+                projects = uiState.projects,
+                onToggle = actions.onToggleTodo,
+                onUpdate = actions.onUpdateTodo,
+                onDelete = actions.onDeleteTodo,
                 modifier = Modifier.weight(1f)
             )
 
             TodoForm(
-                projects = projects,
-                defaultProjectId = defaultProjectId,
-                onAdd = onAddTodo
+                projects = uiState.projects,
+                defaultProjectId = uiState.defaultProjectId,
+                onAdd = actions.onAddTodo
             )
         }
     }
@@ -105,15 +119,19 @@ fun DashboardContentPreview() {
         )
 
         DashboardContent(
-            title = "오늘",
-            todos = sampleTodos,
-            projects = sampleProjects,
-            defaultProjectId = "1",
-            onMenuClick = {},
-            onToggleTodo = {},
-            onUpdateTodo = { _, _ -> },
-            onDeleteTodo = {},
-            onAddTodo = {}
+            uiState = DashboardContentUiState(
+                title = "오늘",
+                todos = sampleTodos.toImmutableList(),
+                projects = sampleProjects.toImmutableList(),
+                defaultProjectId = "1"
+            ),
+            actions = DashboardContentActions(
+                onMenuClick = {},
+                onToggleTodo = {},
+                onUpdateTodo = { _, _ -> },
+                onDeleteTodo = {},
+                onAddTodo = {}
+            )
         )
     }
 }
@@ -134,15 +152,19 @@ fun DashboardContentEmptyPreview() {
         )
 
         DashboardContent(
-            title = "전체",
-            todos = emptyList(),
-            projects = sampleProjects,
-            defaultProjectId = "1",
-            onMenuClick = {},
-            onToggleTodo = {},
-            onUpdateTodo = { _, _ -> },
-            onDeleteTodo = {},
-            onAddTodo = {}
+            uiState = DashboardContentUiState(
+                title = "전체",
+                todos = emptyList<Todo>().toImmutableList(),
+                projects = sampleProjects.toImmutableList(),
+                defaultProjectId = "1"
+            ),
+            actions = DashboardContentActions(
+                onMenuClick = {},
+                onToggleTodo = {},
+                onUpdateTodo = { _, _ -> },
+                onDeleteTodo = {},
+                onAddTodo = {}
+            )
         )
     }
 }

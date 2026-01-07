@@ -1,8 +1,12 @@
 package com.example.minitodo.ui.components
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -11,12 +15,14 @@ import com.example.minitodo.data.model.ViewType
 import com.example.minitodo.ui.components.project.AddProjectForm
 import com.example.minitodo.ui.components.project.ProjectItem
 import com.example.minitodo.ui.components.project.ProjectListHeader
-import com.example.minitodo.ui.theme.*
+import com.example.minitodo.ui.theme.MiniTodoTheme
 import com.example.minitodo.utils.Constants
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 
 @Composable
 fun ProjectList(
-    projects: List<Project>,
+    projects: ImmutableList<Project>,
     selectedProjectId: String,
     currentView: ViewType,
     onViewChange: (ViewType, String?) -> Unit,
@@ -78,39 +84,18 @@ fun ProjectList(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Light Mode")
 @Composable
 fun ProjectListPreview() {
     MiniTodoTheme {
         val sampleProjects = listOf(
-            Project(
-                id = "1",
-                userId = "1",
-                name = "프로젝트 1",
-                color = "#EF4444",
-                createdAt = "2024-01-01",
-                todoCount = 3
-            ),
-            Project(
-                id = "2",
-                userId = "1",
-                name = "프로젝트 2",
-                color = "#2563EB",
-                createdAt = "2024-01-02",
-                todoCount = 2
-            ),
-            Project(
-                id = "3",
-                userId = "1",
-                name = "프로젝트 3",
-                color = "#10B981",
-                createdAt = "2024-01-03",
-                todoCount = 0
-            )
+            Project("1", "1", "프로젝트 1", "#EF4444", "2024-01-01", 3),
+            Project("2", "1", "프로젝트 2", "#2563EB", "2024-01-02", 2),
+            Project("3", "1", "프로젝트 3", "#10B981", "2024-01-03", 0)
         )
-        
+
         ProjectList(
-            projects = sampleProjects,
+            projects = sampleProjects.toImmutableList(),
             selectedProjectId = "1",
             currentView = ViewType.PROJECT,
             onViewChange = { _, _ -> },
@@ -120,25 +105,23 @@ fun ProjectListPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Dark Mode")
 @Composable
-fun ProjectItemPreview() {
-    MiniTodoTheme {
-        val sampleProject = Project(
-            id = "1",
-            userId = "1",
-            name = "프로젝트 1",
-            color = "#EF4444",
-            createdAt = "2024-01-01",
-            todoCount = 3
+fun ProjectListDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
+        val sampleProjects = listOf(
+            Project("1", "1", "프로젝트 1", "#EF4444", "2024-01-01", 3),
+            Project("2", "1", "프로젝트 2", "#2563EB", "2024-01-02", 2),
+            Project("3", "1", "프로젝트 3", "#10B981", "2024-01-03", 0)
         )
-        
-        ProjectItem(
-            project = sampleProject,
-            isSelected = true,
-            onClick = {},
-            onDelete = {}
+
+        ProjectList(
+            projects = sampleProjects.toImmutableList(),
+            selectedProjectId = "1",
+            currentView = ViewType.PROJECT,
+            onViewChange = { _, _ -> },
+            onAddProject = { _, _ -> },
+            onDeleteProject = {}
         )
     }
 }
-

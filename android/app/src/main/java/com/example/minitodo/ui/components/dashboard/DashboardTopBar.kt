@@ -5,7 +5,6 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.minitodo.ui.theme.MiniTodoTheme
 
@@ -27,13 +26,15 @@ fun DashboardTopBar(
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            navigationIconContentColor = MaterialTheme.colorScheme.onSurface
         ),
         modifier = modifier
     )
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Light Mode")
 @Composable
 fun DashboardTopBarPreview() {
     MiniTodoTheme {
@@ -44,15 +45,14 @@ fun DashboardTopBarPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Dark Mode")
 @Composable
-fun DashboardTopBarProjectPreview() {
-    MiniTodoTheme {
+fun DashboardTopBarDarkPreview() {
+    MiniTodoTheme(darkTheme = true) {
         DashboardTopBar(
-            title = "프로젝트 1",
+            title = "오늘",
             onMenuClick = {}
         )
     }
 }
-
 

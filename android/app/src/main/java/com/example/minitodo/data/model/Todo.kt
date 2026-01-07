@@ -1,5 +1,8 @@
 package com.example.minitodo.data.model
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 data class Todo(
     val id: String,
     val userId: String,
@@ -30,7 +33,4 @@ data class UpdateTodoInput(
     val completed: Boolean? = null,
     val dueDate: String? = null
 )
-
-
-
 
