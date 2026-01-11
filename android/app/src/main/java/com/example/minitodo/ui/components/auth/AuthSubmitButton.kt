@@ -1,5 +1,6 @@
 package com.example.minitodo.ui.components.auth
 
+import android.util.Log
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
@@ -29,7 +30,9 @@ fun AuthSubmitButton(
     modifier: Modifier = Modifier
 ) {
     Button(
-        onClick = onClick,
+        onClick = {
+            onClick()
+        },
         enabled = uiState.enabled && !uiState.isLoading,
         modifier = modifier.fillMaxWidth(),
         colors = ButtonDefaults.buttonColors(

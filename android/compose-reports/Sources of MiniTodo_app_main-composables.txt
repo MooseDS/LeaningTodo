@@ -1,17 +1,3 @@
-restartable scheme("[androidx.compose.ui.UiComposable]") fun TodoEditForm(
-  stable title: String
-  stable description: String
-  stable dueDate: String
-  stable projectId: String
-  stable priority: Int
-  unstable projects: List<Project>
-  stable onTitleChange: Function1<String, Unit>
-  stable onDescriptionChange: Function1<String, Unit>
-  stable onDueDateChange: Function1<String, Unit>
-  stable onProjectChange: Function1<String, Unit>
-  stable onPriorityChange: Function1<Int, Unit>
-  stable onSave: Function0<Unit>
-  stable onCancel: Function0<Unit>
-  stable modifier: Modifier? = @static Companion
+restartable fun MiniTodoApp(
+  unstable viewModel: MainViewModel
 )
-restartable skippable scheme("[androidx.compose.ui.UiComposable]") fun TodoEditFormPreview()

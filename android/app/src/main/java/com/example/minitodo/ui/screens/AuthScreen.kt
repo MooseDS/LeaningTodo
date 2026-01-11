@@ -20,33 +20,32 @@ fun AuthScreen(
 
     // 2. 이벤트 핸들러(람다)들을 remember로 감싸서 불필요한 재생성을 방지
     //    onSignIn, onSignUp 등 외부에서 받은 람다가 변경될 때만 actions 재생성
-    val actions = remember(onSignIn, onSignUp, onGoogleSignIn) {
-        AuthActions(
-            onEmailChange = { authState = authState.copy(email = it) },
-            onPasswordChange = { authState = authState.copy(password = it) },
-            onNicknameChange = { authState = authState.copy(nickname = it) },
-            onSignIn = {
-                authState = authState.copy(isLoading = true)
-                // authState에서 최신 값을 가져와 사용
-                onSignIn(authState.email, authState.password)
-                // 실제 API 호출 후 콜백에서 isLoading을 false로 변경하는 것이 더 이상적
-                // 여기서는 예시로 즉시 변경
-                authState = authState.copy(isLoading = false)
-            },
-            onSignUp = {
-                authState = authState.copy(isLoading = true)
-                onSignUp(authState.email, authState.password, authState.nickname)
-                authState = authState.copy(isLoading = false)
-            },
-            onGoogleSignIn = onGoogleSignIn,
-            onModeToggle = {
-                val newMode = if (authState.mode == AuthMode.SignIn) AuthMode.SignUp else AuthMode.SignIn
-                // 모드 전환 시 입력 필드 초기화
-                authState =
-                    AuthUiState(mode = newMode)
-            }
-        )
-    }
+    val actions = AuthActions(
+        onEmailChange = { authState = authState.copy(email = it) },
+        onPasswordChange = { authState = authState.copy(password = it) },
+        onNicknameChange = { authState = authState.copy(nickname = it) },
+        onSignIn = {
+            authState = authState.copy(isLoading = true)
+            // authState에서 최신 값을 가져와 사용
+            onSignIn(authState.email, authState.password)
+            // 실제 API 호출 후 콜백에서 isLoading을 false로 변경하는 것이 더 이상적
+            // 여기서는 예시로 즉시 변경
+            authState = authState.copy(isLoading = false)
+        },
+        onSignUp = {
+            authState = authState.copy(isLoading = true)
+            onSignUp(authState.email, authState.password, authState.nickname)
+            authState = authState.copy(isLoading = false)
+        },
+        onGoogleSignIn = onGoogleSignIn,
+        onModeToggle = {
+            val newMode = if (authState.mode == AuthMode.SignIn) AuthMode.SignUp else AuthMode.SignIn
+            // 모드 전환 시 입력 필드 초기화
+            authState =
+                AuthUiState(mode = newMode)
+        }
+    )
+
 
     AuthCard(
         uiState = authState,

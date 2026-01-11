@@ -44,19 +44,6 @@ fun AuthCard(
 ) {
     val isFormValid = uiState.email.isNotEmpty() && uiState.password.isNotEmpty() &&
             (uiState.mode == AuthMode.SignIn || uiState.nickname.isNotEmpty())
-
-    val submitAction = remember(uiState.mode, actions) {
-        if (uiState.mode == AuthMode.SignUp) {
-            {
-                if (uiState.nickname.trim().isNotEmpty()) {
-                    actions.onSignUp()
-                }
-            }
-        } else {
-            actions.onSignIn
-        }
-    }
-
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -114,7 +101,13 @@ fun AuthCard(
                         enabled = isFormValid,
                         isLoading = uiState.isLoading
                     ),
-                    onClick = submitAction
+                    onClick = {
+                        if (uiState.mode == AuthMode.SignUp) {
+                            if (uiState.nickname.isNotBlank()) actions.onSignUp()
+                        } else {
+                            actions.onSignIn()
+                        }
+                    }
                 )
 
                 AuthModeToggle(

@@ -1,0 +1,4 @@
+unstable class MainActivity {
+  unstable val viewModel$delegate: Lazy<MainViewModel>
+  <runtime stability> = Unstable
+}

@@ -1,3 +1,2 @@
 package,name,composable,skippable,restartable,readonly,inline,isLambda,hasDefaults,defaultsGroup,groups,calls,
-com.example.minitodo.ui.components.todo.TodoEditForm,TodoEditForm,1,0,1,0,0,0,0,0,1,3,
-com.example.minitodo.ui.components.todo.TodoEditFormPreview,TodoEditFormPreview,1,1,1,0,0,0,0,0,1,1,
+com.example.minitodo.MiniTodoApp,MiniTodoApp,1,0,1,0,0,0,0,0,4,3,
