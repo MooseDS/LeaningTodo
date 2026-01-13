@@ -9,6 +9,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -18,14 +22,13 @@ import com.example.minitodo.utils.Constants
 
 @Composable
 fun AddProjectForm(
-    projectName: String,
-    selectedColor: Color,
-    onProjectNameChange: (String) -> Unit,
-    onColorSelect: (Color) -> Unit,
-    onAdd: () -> Unit,
+    onAdd: (String, String) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var newProjectName by remember { mutableStateOf("") }
+    var selectedColor by remember { mutableStateOf(Constants.PROJECT_COLORS[0]) }
+
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -41,8 +44,8 @@ fun AddProjectForm(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             OutlinedTextField(
-                value = projectName,
-                onValueChange = onProjectNameChange,
+                value = newProjectName,
+                onValueChange = { newProjectName = it },
                 label = { Text("프로젝트 이름") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
@@ -59,7 +62,7 @@ fun AddProjectForm(
                         modifier = Modifier
                             .size(24.dp)
                             .background(color = color, shape = CircleShape)
-                            .clickable { onColorSelect(color) }
+                            .clickable { selectedColor = color }
                             .then(
                                 if (selectedColor == color) {
                                     Modifier.border(
@@ -81,8 +84,17 @@ fun AddProjectForm(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(
-                    onClick = onAdd,
-                    enabled = projectName.trim().isNotEmpty(),
+                    onClick = {
+                        if (newProjectName.trim().isNotEmpty()) {
+                            onAdd(
+                                newProjectName.trim(),
+                                Constants.colorToHex(selectedColor)
+                            )
+                            newProjectName = ""
+                            selectedColor = Constants.PROJECT_COLORS[0]
+                        }
+                    },
+                    enabled = newProjectName.trim().isNotEmpty(),
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Red500
@@ -106,11 +118,7 @@ fun AddProjectForm(
 fun AddProjectFormPreview() {
     MiniTodoTheme {
         AddProjectForm(
-            projectName = "",
-            selectedColor = Constants.PROJECT_COLORS[0],
-            onProjectNameChange = {},
-            onColorSelect = {},
-            onAdd = {},
+            onAdd = {_, _ -> },
             onCancel = {}
         )
     }
@@ -121,11 +129,7 @@ fun AddProjectFormPreview() {
 fun AddProjectFormDarkPreview() {
     MiniTodoTheme(darkTheme = true) {
         AddProjectForm(
-            projectName = "",
-            selectedColor = Constants.PROJECT_COLORS[0],
-            onProjectNameChange = {},
-            onColorSelect = {},
-            onAdd = {},
+            onAdd = {_, _ -> },
             onCancel = {}
         )
     }

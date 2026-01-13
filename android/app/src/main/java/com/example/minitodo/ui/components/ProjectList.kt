@@ -32,8 +32,6 @@ fun ProjectList(
 ) {
     var isExpanded by remember { mutableStateOf(true) }
     var showAddForm by remember { mutableStateOf(false) }
-    var newProjectName by remember { mutableStateOf("") }
-    var selectedColor by remember { mutableStateOf(Constants.PROJECT_COLORS[0]) }
 
     Column(modifier = modifier) {
         ProjectListHeader(
@@ -58,24 +56,12 @@ fun ProjectList(
                 // Add Project Form
                 if (showAddForm) {
                     AddProjectForm(
-                        projectName = newProjectName,
-                        selectedColor = selectedColor,
-                        onProjectNameChange = { newProjectName = it },
-                        onColorSelect = { selectedColor = it },
-                        onAdd = {
-                            if (newProjectName.trim().isNotEmpty()) {
-                                onAddProject(
-                                    newProjectName.trim(),
-                                    Constants.colorToHex(selectedColor)
-                                )
-                                newProjectName = ""
-                                showAddForm = false
-                                selectedColor = Constants.PROJECT_COLORS[0]
-                            }
+                        onAdd = { name, color ->
+                            onAddProject(name, color)
+                            showAddForm = false
                         },
                         onCancel = {
                             showAddForm = false
-                            newProjectName = ""
                         }
                     )
                 }

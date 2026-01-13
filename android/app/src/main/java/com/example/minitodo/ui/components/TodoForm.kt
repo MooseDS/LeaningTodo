@@ -1,15 +1,17 @@
 package com.example.minitodo.ui.components
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -19,6 +21,71 @@ import com.example.minitodo.data.model.Project
 import com.example.minitodo.ui.theme.*
 import com.example.minitodo.utils.Constants
 import androidx.core.graphics.toColorInt
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+
+@Composable
+fun DatePickerField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier
+) {
+    var showDatePicker by remember { mutableStateOf(false) }
+    val datePickerState = rememberDatePickerState()
+    val dateFormatter = remember {
+        SimpleDateFormat(
+            "yyyy-MM-dd",
+            Locale.getDefault()
+        )
+    }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+
+    // 필드 클릭 시 다이얼로그 표시
+    LaunchedEffect(isPressed) {
+        if (isPressed) showDatePicker = true
+    }
+
+    if (showDatePicker) {
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        onValueChange(dateFormatter.format(Date(millis)))
+                    }
+                    showDatePicker = false
+                }) { Text("확인") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) { Text("취소") }
+            }
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
+
+    OutlinedTextField(
+        value = value,
+        onValueChange = { },
+        label = { Text(label) },
+        modifier = modifier,
+        readOnly = true,
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Default.CalendarToday,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp)
+            )
+        },
+        interactionSource = interactionSource,
+        singleLine = true,
+        placeholder = { Text("YYYY-MM-DD") }
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,32 +168,23 @@ fun TodoForm(
             )
 
             // Due Date, Priority, Project in a row
-            Row(
+            Column (
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // Due Date
-                OutlinedTextField(
+                DatePickerField(
                     value = dueDate,
                     onValueChange = { dueDate = it },
-                    label = { Text("마감일") },
-                    modifier = Modifier.weight(1f),
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.CalendarToday,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    },
-                    singleLine = true
+                    label = "마감일",
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 // Priority
                 var priorityExpanded by remember { mutableStateOf(false) }
                 ExposedDropdownMenuBox(
                     expanded = priorityExpanded,
-                    onExpandedChange = { priorityExpanded = !priorityExpanded },
-                    modifier = Modifier.weight(1f)
+                    onExpandedChange = { priorityExpanded = !priorityExpanded }
                 ) {
                     OutlinedTextField(
                         value = Constants.PRIORITY_OPTIONS.find { it.value == priority }?.label ?: "",
@@ -142,7 +200,7 @@ fun TodoForm(
                             )
                         },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = priorityExpanded) },
-                        modifier = Modifier.menuAnchor()
+                        modifier = Modifier.menuAnchor().fillMaxWidth()
                     )
                     ExposedDropdownMenu(
                         expanded = priorityExpanded,
@@ -165,8 +223,7 @@ fun TodoForm(
                 val selectedProject = projects.find { it.id == projectId }
                 ExposedDropdownMenuBox(
                     expanded = projectExpanded,
-                    onExpandedChange = { projectExpanded = !projectExpanded },
-                    modifier = Modifier.weight(1f)
+                    onExpandedChange = { projectExpanded = !projectExpanded }
                 ) {
                     OutlinedTextField(
                         value = selectedProject?.name ?: "",
@@ -184,7 +241,7 @@ fun TodoForm(
                             )
                         },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = projectExpanded) },
-                        modifier = Modifier.menuAnchor()
+                        modifier = Modifier.menuAnchor().fillMaxWidth()
                     )
                     ExposedDropdownMenu(
                         expanded = projectExpanded,
@@ -363,30 +420,22 @@ fun TodoFormExpandedPreview() {
                         placeholder = { Text("설명") }
                     )
 
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedTextField(
+                        DatePickerField(
                             value = dueDate,
                             onValueChange = { dueDate = it },
-                            label = { Text("마감일") },
-                            modifier = Modifier.weight(1f),
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.CalendarToday,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            },
-                            singleLine = true
+                            label = "마감일",
+                            modifier = Modifier.fillMaxWidth()
                         )
 
                         var priorityExpanded by remember { mutableStateOf(false) }
                         ExposedDropdownMenuBox(
                             expanded = priorityExpanded,
                             onExpandedChange = { priorityExpanded = !priorityExpanded },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             OutlinedTextField(
                                 value = Constants.PRIORITY_OPTIONS.find { it.value == priority }?.label ?: "",
@@ -402,7 +451,7 @@ fun TodoFormExpandedPreview() {
                                     )
                                 },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = priorityExpanded) },
-                                modifier = Modifier.menuAnchor()
+                                modifier = Modifier.menuAnchor().fillMaxWidth()
                             )
                             ExposedDropdownMenu(
                                 expanded = priorityExpanded,
@@ -424,8 +473,7 @@ fun TodoFormExpandedPreview() {
                         val selectedProject = sampleProjects.find { it.id == projectId }
                         ExposedDropdownMenuBox(
                             expanded = projectExpanded,
-                            onExpandedChange = { projectExpanded = !projectExpanded },
-                            modifier = Modifier.weight(1f)
+                            onExpandedChange = { projectExpanded = !projectExpanded }
                         ) {
                             OutlinedTextField(
                                 value = selectedProject?.name ?: "",
@@ -443,7 +491,7 @@ fun TodoFormExpandedPreview() {
                                     )
                                 },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = projectExpanded) },
-                                modifier = Modifier.menuAnchor()
+                                modifier = Modifier.menuAnchor().fillMaxWidth()
                             )
                             ExposedDropdownMenu(
                                 expanded = projectExpanded,

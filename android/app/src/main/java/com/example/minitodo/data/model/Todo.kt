@@ -51,3 +51,9 @@ data class UpdateTodoInput(
     val dueDate: String? = null
 )
 
+@Serializable
+data class UpdateTodoCompleted(
+    @SerialName("is_completed")
+    val completed: Boolean = false
+)
+

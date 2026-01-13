@@ -64,17 +64,27 @@ fun Sidebar(
     content: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // 1. drawerState 설정에 confirmValueChange 추가
     val drawerState = rememberDrawerState(
-        initialValue = if (isOpen) DrawerValue.Open else DrawerValue.Closed
+        initialValue = if (isOpen) DrawerValue.Open else DrawerValue.Closed,
+        confirmStateChange = { newValue ->
+            // 드래그나 외부 클릭으로 닫히려고 할 때 (Closed 상태로 변할 때)
+            if (newValue == DrawerValue.Closed) {
+                actions.onClose() // 상위 상태를 false로 변경하도록 호출
+            }
+            true // 상태 변경을 허용함
+        }
     )
 
+    // 2. isOpen 값에 따라 사이드바를 강제로 열고 닫음
     LaunchedEffect(isOpen) {
-        if (isOpen) {
+        if (isOpen && drawerState.isClosed) {
             drawerState.open()
-        } else {
+        } else if (!isOpen && drawerState.isOpen) {
             drawerState.close()
         }
     }
+
 
     ModalNavigationDrawer(
         drawerState = drawerState,

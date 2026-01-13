@@ -1,5 +1,6 @@
 package com.example.minitodo.ui.screens
 
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -114,22 +115,21 @@ fun DashboardScreen(
         )
     }
 
-    val sidebarActions = remember(actions) {
-        SidebarActions(
-            onViewChange = { view, projectId ->
-                actions.onViewChange(view, projectId)
-                isSidebarOpen = false
-            },
-            onAddProject = actions.onAddProject,
-            onDeleteProject = actions.onDeleteProject,
-            onShowStats = {
-                showStats = true
-                isSidebarOpen = false
-            },
-            onSignOut = actions.onSignOut,
-            onClose = { isSidebarOpen = false }
-        )
-    }
+    val sidebarActions = SidebarActions(
+        onViewChange = { view, projectId ->
+            actions.onViewChange(view, projectId)
+            isSidebarOpen = false
+        },
+        onAddProject = actions.onAddProject,
+        onDeleteProject = actions.onDeleteProject,
+        onShowStats = {
+            showStats = true
+            isSidebarOpen = false
+        },
+        onSignOut = actions.onSignOut,
+        onClose = { isSidebarOpen = false }
+    )
+
 
     // DashboardContent UiState and Actions
     val dashboardContentUiState = remember(
@@ -146,15 +146,13 @@ fun DashboardScreen(
         )
     }
 
-    val dashboardContentActions = remember(actions) {
-        DashboardContentActions(
-            onMenuClick = { isSidebarOpen = true },
-            onToggleTodo = actions.onToggleTodo,
-            onUpdateTodo = actions.onUpdateTodo,
-            onDeleteTodo = actions.onDeleteTodo,
-            onAddTodo = actions.onAddTodo
-        )
-    }
+    val dashboardContentActions = DashboardContentActions(
+        onMenuClick = { isSidebarOpen = true },
+        onToggleTodo = actions.onToggleTodo,
+        onUpdateTodo = actions.onUpdateTodo,
+        onDeleteTodo = actions.onDeleteTodo,
+        onAddTodo = actions.onAddTodo
+    )
 
     // StatsPanel UiState
     val statsPanelUiState = remember(uiState.todos, uiState.projects) {
@@ -164,11 +162,9 @@ fun DashboardScreen(
         )
     }
 
-    val statsPanelActions = remember {
-        StatsPanelActions(
-            onClose = { showStats = false }
-        )
-    }
+    val statsPanelActions = StatsPanelActions(
+        onClose = { showStats = false }
+    )
 
     Sidebar(
         uiState = sidebarUiState,

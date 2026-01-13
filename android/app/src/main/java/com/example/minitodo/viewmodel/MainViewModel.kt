@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.minitodo.data.model.CreateTodoInput
 import com.example.minitodo.data.model.Project
 import com.example.minitodo.data.model.Todo
+import com.example.minitodo.data.model.UpdateTodoCompleted
 import com.example.minitodo.data.model.UpdateTodoInput
 import com.example.minitodo.data.model.User
 import com.example.minitodo.data.model.ViewType
@@ -147,7 +148,7 @@ class MainViewModel @Inject constructor(
     fun addTodo(input: CreateTodoInput) {
         viewModelScope.launch {
             try {
-                val newTodo = supabase.postgrest.from("todos").insert(input).decodeSingle<Todo>()
+                val newTodo = supabase.postgrest.from("todos").insert(input){select()}.decodeSingle<Todo>()
                 _uiState.update { it.copy(todos = (it.todos + newTodo).toImmutableList()) }
             } catch (e: Exception) {
                 _uiState.update { it.copy(dataError = e.message) }
@@ -160,6 +161,7 @@ class MainViewModel @Inject constructor(
             try {
                 val updatedTodo = supabase.postgrest.from("todos").update(input) {
                     filter { eq("id", id) }
+                    select()
                 }.decodeSingle<Todo>()
                 _uiState.update { state ->
                     val newTodos = state.todos.map { if (it.id == id) updatedTodo else it }
@@ -174,7 +176,9 @@ class MainViewModel @Inject constructor(
     fun deleteTodo(id: String) {
         viewModelScope.launch {
             try {
-                supabase.postgrest.from("todos").delete { filter { eq("id", id) } }
+                supabase.postgrest.from("todos").delete {
+                    filter { eq("id", id) }
+                }
                 _uiState.update { state ->
                     val newTodos = state.todos.filter { it.id != id }
                     state.copy(todos = newTodos.toImmutableList())
@@ -188,8 +192,10 @@ class MainViewModel @Inject constructor(
     fun toggleTodo(id: String, completed: Boolean) {
         viewModelScope.launch {
             try {
-                val updatedTodo = supabase.postgrest.from("todos").update({ "completed" to completed }) {
+                val updatedTodo = supabase.postgrest.from("todos")
+                    .update(UpdateTodoCompleted(completed)) {
                     filter { eq("id", id) }
+                    select()
                 }.decodeSingle<Todo>()
                 _uiState.update { state ->
                     val newTodos = state.todos.map { if (it.id == id) updatedTodo else it }
@@ -209,7 +215,9 @@ class MainViewModel @Inject constructor(
                         "name" to name,
                         "color" to color,
                         "user_id" to it
-                    )).decodeSingle<Project>()
+                    )){
+                        select()
+                    }.decodeSingle<Project>()
                     _uiState.update { state ->
                         state.copy(projects = (state.projects + newProject).toImmutableList())
                     }
