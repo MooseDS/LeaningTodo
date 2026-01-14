@@ -9,9 +9,10 @@ import { useAuth } from '../contexts/AuthContext';
 import { getTodayDate } from '../lib/utils';
 import type { ViewType, CreateProjectInput } from '../types/project';
 import type { CreateTodoInput } from '../types/todo';
+import { toast } from 'sonner';
 
 export function Dashboard() {
-  const { todos, createTodo, updateTodo, deleteTodo, toggleTodo } = useTodos();
+  const { todos, createTodo, updateTodo, deleteTodo, toggleTodo, isPending } = useTodos();
   const { projects, createProject, deleteProject } = useProjects();
   const { user } = useAuth();
   
@@ -30,7 +31,7 @@ export function Dashboard() {
 
   const handleAddProject = async (name: string, color: string) => {
     if (!user?.id) {
-      console.error('사용자 정보가 없습니다.');
+      toast.error('사용자 정보가 없습니다.');
       return;
     }
 
@@ -45,7 +46,7 @@ export function Dashboard() {
 
   const handleAddTodo = async (todo: Omit<CreateTodoInput, 'userId'>) => {
     if (!user?.id) {
-      console.error('사용자 정보가 없습니다.');
+      toast.error('사용자 정보가 없습니다.');
       return;
     }
 
@@ -90,9 +91,10 @@ export function Dashboard() {
         return '오늘';
       case 'all':
         return '전체';
-      case 'project':
+      case 'project': {
         const project = projects.find(p => p.id === selectedProjectId);
         return project?.name || '프로젝트';
+      }
       default:
         return '';
     }
@@ -146,6 +148,7 @@ export function Dashboard() {
             onToggle={toggleTodo}
             onUpdate={updateTodo}
             onDelete={deleteTodo}
+            isPending={isPending}
           />
 
           <TodoForm

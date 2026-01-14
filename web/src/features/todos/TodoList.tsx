@@ -8,9 +8,10 @@ interface TodoListProps {
   onToggle: (id: string) => void;
   onUpdate: (id: string, updates: Partial<Todo>) => void;
   onDelete: (id: string) => void;
+  isPending?: (id: string) => boolean;
 }
 
-export function TodoList({ todos, projects, onToggle, onUpdate, onDelete }: TodoListProps) {
+export function TodoList({ todos, projects, onToggle, onUpdate, onDelete, isPending }: TodoListProps) {
   if (todos.length === 0) {
     return (
       <div className="text-center py-12 text-neutral-400">
@@ -29,6 +30,7 @@ export function TodoList({ todos, projects, onToggle, onUpdate, onDelete }: Todo
           onToggle={onToggle}
           onUpdate={onUpdate}
           onDelete={onDelete}
+          isPending={isPending?.(todo.id) ?? false}
         />
       ))}
     </div>

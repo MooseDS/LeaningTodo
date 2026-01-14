@@ -1,56 +1,180 @@
-import { useState, useEffect } from 'react';
-import { todosApi } from '../api/todos';
+import { useCallback, useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { todosService } from '../services/todosService';
+import { withTimeout } from '../services/withTimeout';
+import { reportError } from '../services/errorReporter';
 import type { Todo, CreateTodoInput, UpdateTodoInput } from '../types/todo';
+import { toast } from 'sonner';
+
+const TODOS_QUERY_KEY = ['todos'] as const;
 
 export function useTodos() {
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    void loadTodos();
-  }, []);
-
-  const loadTodos = async () => {
-    try {
-      setIsLoading(true);
-      const data = await todosApi.getAll();
-      setTodos(data);
-    } catch (error) {
-      console.error('Failed to load todos', error);
-    } finally {
-      setIsLoading(false);
-    }
+  const addPending = (id: string | undefined) => {
+    if (!id) return;
+    setPendingIds((prev) => {
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
   };
 
-  const createTodo = async (input: CreateTodoInput) => {
-    const newTodo = await todosApi.create(input);
-    setTodos(prev => [...prev, newTodo]);
-    return newTodo;
+  const removePending = (id: string | undefined) => {
+    if (!id) return;
+    setPendingIds((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
   };
 
-  const updateTodo = async (id: string, input: UpdateTodoInput) => {
-    const updated = await todosApi.update(id, input);
-    if (updated) {
-      setTodos(prev => prev.map(todo => (todo.id === id ? updated : todo)));
-    }
-    return updated;
-  };
+  const {
+    data: todos = [],
+    isLoading,
+    refetch,
+  } = useQuery<Todo[], Error>({
+    queryKey: TODOS_QUERY_KEY,
+    queryFn: () => todosService.getAll(),
+    staleTime: 1000 * 30
+  });
 
-  const deleteTodo = async (id: string) => {
-    const success = await todosApi.delete(id);
-    if (success) {
-      setTodos(prev => prev.filter(todo => todo.id !== id));
-    }
-    return success;
-  };
+  const createMutation = useMutation<Todo, Error, CreateTodoInput>({
+    mutationFn: (input) => withTimeout(todosService.create(input), 10000),
+    onMutate: async (input) => {
+      await queryClient.cancelQueries({ queryKey: TODOS_QUERY_KEY });
+      const previous = queryClient.getQueryData<Todo[]>(TODOS_QUERY_KEY);
+      const tempId = `temp-${Date.now()}`;
+      const temp: Todo = {
+        id: tempId,
+        userId: input.userId,
+        title: input.title,
+        description: input.description ?? undefined,
+        projectId: input.projectId,
+        priority: input.priority,
+        completed: input.completed,
+        dueDate: input.dueDate ?? undefined,
+        createdAt: new Date().toISOString(),
+      };
+      queryClient.setQueryData<Todo[] | undefined>(TODOS_QUERY_KEY, (old) => (old ? [temp, ...old] : [temp]));
+      addPending(tempId);
+      return { previous, tempId };
+    },
+    onError: (err, _input, _onMutateResult, context: unknown) => {
+      const ctx = context as { previous?: Todo[]; tempId?: string } | undefined;
+      queryClient.setQueryData<Todo[] | undefined>(TODOS_QUERY_KEY, ctx?.previous);
+      reportError(err, { op: 'useTodos.create' });
+      toast.error(err instanceof Error ? err.message : '할일 생성에 실패했습니다.');
+      removePending(ctx?.tempId);
+    },
+    onSuccess: (data, _input, _onMutateResult, context: unknown) => {
+      const ctx = context as { previous?: Todo[]; tempId?: string } | undefined;
+      // Robustly replace temp item with server response and remove duplicates by id
+      const tempId: string | undefined = ctx?.tempId;
+      queryClient.setQueryData<Todo[] | undefined>(TODOS_QUERY_KEY, (old) => {
+        if (!old) return [data];
 
-  const toggleTodo = async (id: string) => {
-    const updated = await todosApi.toggle(id);
-    if (updated) {
-      setTodos(prev => prev.map(todo => (todo.id === id ? updated : todo)));
-    }
-    return updated;
-  };
+        // If we have a tempId, replace that entry with server data
+        const replaced = tempId ? old.map((t) => (t.id === tempId ? data : t)) : [data, ...old];
+
+        // Remove any other entries that have the same server id (dedupe)
+        const seen = new Set<string>();
+        const deduped: Todo[] = [];
+        for (const item of replaced) {
+          if (!seen.has(item.id)) {
+            seen.add(item.id);
+            deduped.push(item);
+          }
+        }
+
+        return deduped;
+      });
+
+      toast.success('할일이 생성되었습니다.');
+      removePending(ctx?.tempId);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: TODOS_QUERY_KEY });
+    },
+  });
+
+  const updateMutation = useMutation<Todo | null, Error, { id: string; input: UpdateTodoInput }>({
+    mutationFn: ({ id, input }) => withTimeout(todosService.update(id, input), 10000),
+    onMutate: async ({ id, input }) => {
+      await queryClient.cancelQueries({ queryKey: TODOS_QUERY_KEY });
+      const previous = queryClient.getQueryData<Todo[]>(TODOS_QUERY_KEY);
+      queryClient.setQueryData<Todo[] | undefined>(TODOS_QUERY_KEY, (old) =>
+        old ? old.map((t) => (t.id === id ? { ...t, ...input } as Todo : t)) : old,
+      );
+      addPending(id);
+      return { previous, id };
+    },
+    onError: (err, _vars, _onMutateResult, context: unknown) => {
+      const ctx = context as { previous?: Todo[]; id?: string } | undefined;
+      queryClient.setQueryData<Todo[] | undefined>(TODOS_QUERY_KEY, ctx?.previous);
+      reportError(err, { op: 'useTodos.update' });
+      toast.error(err instanceof Error ? err.message : '할일 수정에 실패했습니다.');
+    },
+    onSettled: (_data, _error, _vars, _onMutateResult, context: unknown) => {
+      const ctx = context as { previous?: Todo[]; id?: string } | undefined;
+      removePending(ctx?.id ?? ctx?.previous?.[0]?.id);
+      queryClient.invalidateQueries({ queryKey: TODOS_QUERY_KEY });
+    },
+  });
+
+  const deleteMutation = useMutation<boolean, Error, string>({
+    mutationFn: (id) => withTimeout(todosService.delete(id), 10000),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: TODOS_QUERY_KEY });
+      const previous = queryClient.getQueryData<Todo[]>(TODOS_QUERY_KEY);
+      queryClient.setQueryData<Todo[] | undefined>(TODOS_QUERY_KEY, (old) => old?.filter((t) => t.id !== id));
+      addPending(id);
+      return { previous, id };
+    },
+    onError: (err, _id, _onMutateResult, context: unknown) => {
+      const ctx = context as { previous?: Todo[]; id?: string } | undefined;
+      queryClient.setQueryData<Todo[] | undefined>(TODOS_QUERY_KEY, ctx?.previous);
+      reportError(err, { op: 'useTodos.delete' });
+      toast.error(err instanceof Error ? err.message : '할일 삭제에 실패했습니다.');
+    },
+    onSettled: (_data, _error, id, _onMutateResult, context: unknown) => {
+      const ctx = context as { previous?: Todo[]; id?: string } | undefined;
+      removePending(id ?? ctx?.previous?.[0]?.id);
+      queryClient.invalidateQueries({ queryKey: TODOS_QUERY_KEY });
+    },
+  });
+
+  const toggleMutation = useMutation<Todo | null, Error, string>({
+    mutationFn: (id) => withTimeout(todosService.toggle(id), 10000),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: TODOS_QUERY_KEY });
+      const previous = queryClient.getQueryData<Todo[]>(TODOS_QUERY_KEY);
+      queryClient.setQueryData<Todo[] | undefined>(TODOS_QUERY_KEY, (old) =>
+        old ? old.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)) : old,
+      );
+      addPending(id);
+      return { previous, id };
+    },
+    onError: (err, _id, _onMutateResult, context: unknown) => {
+      const ctx = context as { previous?: Todo[]; id?: string } | undefined;
+      queryClient.setQueryData<Todo[] | undefined>(TODOS_QUERY_KEY, ctx?.previous);
+      reportError(err, { op: 'useTodos.toggle' });
+      toast.error(err instanceof Error ? err.message : '상태 변경에 실패했습니다.');
+    },
+    onSettled: (_data, _error, id, _onMutateResult, context: unknown) => {
+      const ctx = context as { previous?: Todo[]; id?: string } | undefined;
+      removePending(id ?? ctx?.previous?.[0]?.id);
+      queryClient.invalidateQueries({ queryKey: TODOS_QUERY_KEY });
+    },
+  });
+
+  const createTodo = useCallback((input: CreateTodoInput) => createMutation.mutateAsync(input), [createMutation]);
+  const updateTodo = useCallback((id: string, input: UpdateTodoInput) => updateMutation.mutateAsync({ id, input }), [updateMutation]);
+  const deleteTodo = useCallback((id: string) => deleteMutation.mutateAsync(id), [deleteMutation]);
+  const toggleTodo = useCallback((id: string) => toggleMutation.mutateAsync(id), [toggleMutation]);
+
+  const isPending = useCallback((id: string) => pendingIds.has(id), [pendingIds]);
 
   return {
     todos,
@@ -59,6 +183,7 @@ export function useTodos() {
     updateTodo,
     deleteTodo,
     toggleTodo,
-    refetch: loadTodos,
+    refetch,
+    isPending,
   };
 }

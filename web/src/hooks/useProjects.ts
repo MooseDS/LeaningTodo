@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { projectsApi } from '../api/projects';
+import { reportError } from '../services/errorReporter';
 import type { Project, CreateProjectInput } from '../types/project';
 
 export function useProjects() {
@@ -16,7 +17,7 @@ export function useProjects() {
       const data = await projectsApi.attachTodoCounts();
       setProjects(data);
     } catch (error) {
-      console.error('Failed to load projects', error);
+      reportError(error, { op: 'useProjects.loadProjects' });
     } finally {
       setIsLoading(false);
     }

@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { User } from '../types/user';
 import { getCurrentUser, signOut as apiSignOut } from '../api/auth';
 import { supabase } from '../lib/supabaseClient';
+import { reportError } from '../services/errorReporter';
 
 interface AuthContextType {
   user: User | null;
@@ -27,20 +28,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const { data, error } = await supabase.auth.getSession();
         if (error) {
-          console.error('세션 조회 실패:', error);
+          reportError(error, { op: 'AuthProvider.getSession' });
         }
 
         const sessionUser = data?.session?.user;
         if (!sessionUser) {
           setUser(null);
-          console.log('session user null');
-        } else {
-          console.log('session result');
         }
       } catch (error) {
-        console.error('인증 초기화 실패:', error);
+        reportError(error, { op: 'AuthProvider.initAuth' });
         setUser(null);
-      } 
+      }
 
       // Supabase auth 상태 변경 리스너 (세션 조회 이후 등록)
       const { data } = supabase.auth.onAuthStateChange(
@@ -70,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               }
             }
           } catch (error) {
-            console.error('사용자 정보 가져오기 실패:', error);
+            reportError(error, { op: 'AuthProvider.onAuthStateChange' });
             setUser(null);
           } finally {
             // 리스너에서도 로딩 해제 보장
@@ -94,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await apiSignOut();
       setUser(null);
     } catch (error) {
-      console.error('로그아웃 실패:', error);
+      reportError(error, { op: 'AuthProvider.signOut' });
       throw error;
     }
   };

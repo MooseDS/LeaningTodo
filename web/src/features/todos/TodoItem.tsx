@@ -10,9 +10,10 @@ interface TodoItemProps {
   onToggle: (id: string) => void;
   onUpdate: (id: string, updates: Partial<Todo>) => void;
   onDelete: (id: string) => void;
+  isPending?: boolean;
 }
 
-export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoItemProps) {
+export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete, isPending = false }: TodoItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(todo.title);
   const [editDescription, setEditDescription] = useState(todo.description || '');
@@ -20,6 +21,8 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoI
   const [editProjectId, setEditProjectId] = useState(todo.projectId);
   const [editPriority, setEditPriority] = useState(todo.priority);
   const [showDetails, setShowDetails] = useState(false);
+
+  const pending = isPending;
 
   const project = projects.find(p => p.id === todo.projectId);
 
@@ -50,7 +53,7 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoI
     }
   };
 
-  if (isEditing) {
+    if (isEditing) {
     return (
       <div className="bg-white border border-neutral-300 rounded-lg p-3 lg:p-4">
         <input
@@ -82,11 +85,13 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoI
               value={editDueDate}
               onChange={(e) => setEditDueDate(e.target.value)}
               className="flex-1 px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+              disabled={pending}
             />
             {editDueDate && (
               <button
                 onClick={() => setEditDueDate('')}
                 className="px-3 py-2 text-neutral-500 hover:text-neutral-700 hover:bg-neutral-100 rounded-lg transition-colors"
+                disabled={pending}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -146,6 +151,7 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoI
           <button
             onClick={handleSave}
             className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+            disabled={pending}
           >
             저장
           </button>
@@ -159,6 +165,7 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoI
               setEditPriority(todo.priority);
             }}
             className="px-4 py-2 text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors"
+            disabled={pending}
           >
             취소
           </button>
@@ -168,12 +175,13 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoI
   }
 
   return (
-    <div className="group bg-white border border-neutral-200 rounded-lg hover:border-neutral-300 transition-colors">
+    <div className={`group bg-white border border-neutral-200 rounded-lg hover:border-neutral-300 transition-colors ${pending ? 'opacity-70' : ''}`}>
       <div className="flex items-start gap-3 p-3 lg:p-4">
         <button
           onClick={() => onToggle(todo.id)}
           className="flex-shrink-0 mt-0.5 text-neutral-400 hover:text-neutral-600 transition-colors touch-manipulation"
           style={{ color: todo.priority !== 4 ? PRIORITY_COLORS[todo.priority] : undefined }}
+          disabled={pending}
         >
           {todo.completed ? (
             <CheckCircle2 className="w-5 h-5 lg:w-5 lg:h-5" />
@@ -186,6 +194,7 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoI
           <button
             onClick={() => setShowDetails(!showDetails)}
             className="w-full text-left touch-manipulation"
+            disabled={pending}
           >
             <p className={`text-neutral-900 ${todo.completed ? 'line-through text-neutral-400' : ''}`}>
               {todo.title}
@@ -223,15 +232,20 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete }: TodoI
           <button
             onClick={() => setIsEditing(true)}
             className="px-2 lg:px-3 py-1 text-neutral-600 hover:bg-neutral-100 rounded transition-colors touch-manipulation"
+            disabled={pending}
           >
             편집
           </button>
           <button
             onClick={() => onDelete(todo.id)}
             className="p-1 text-neutral-400 hover:text-red-500 hover:bg-red-50 rounded transition-colors touch-manipulation"
+            disabled={pending}
           >
             <Trash2 className="w-4 h-4" />
           </button>
+          {pending && (
+            <div className="ml-2 text-sm text-neutral-500">처리중…</div>
+          )}
         </div>
       </div>
     </div>
