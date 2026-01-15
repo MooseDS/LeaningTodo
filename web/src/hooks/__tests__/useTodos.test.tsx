@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { cleanup } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 // Mock external modules
@@ -31,7 +32,7 @@ import { useTodos } from '../useTodos';
 
 function createQueryClient() {
   return new QueryClient({
-    defaultOptions: { queries: { retry: false } },
+    defaultOptions: { queries: { retry: false, notifyOnChangeProps: 'all' } },
   });
 }
 
@@ -41,9 +42,13 @@ function TestApp() {
   return (
     <div>
       <button
-        onClick={() =>
-          void createTodo({ userId: 'u1', title: 'Test Todo', description: '', projectId: '', priority: 1, completed: false })
-        }
+        onClick={async () => {
+          try {
+            await createTodo({ userId: 'u1', title: 'Test Todo', description: '', projectId: '', priority: 1, completed: false });
+          } catch (e) {
+            // app-level error handling (test simulates UI catching the error)
+          }
+        }}
       >
         create
       </button>
@@ -60,6 +65,7 @@ function TestApp() {
 
 describe('useTodos optimistic create', () => {
   beforeEach(() => {
+    cleanup();
     vi.resetAllMocks();
   });
 
@@ -98,9 +104,13 @@ describe('useTodos optimistic create', () => {
 
   it('removes temp item and shows error on create failure', async () => {
     mockedTodosService.getAll.mockResolvedValue([]);
-    mockedTodosService.create.mockImplementation(async () => {
-      throw new Error('create failed');
-    });
+    mockedTodosService.create.mockImplementation(
+      () =>
+        new Promise((_res, rej) =>
+          // delay rejection slightly to avoid an unhandled rejection
+          setTimeout(() => rej(new Error('create failed')), 10),
+        ),
+    );
 
     const qc = createQueryClient();
     render(

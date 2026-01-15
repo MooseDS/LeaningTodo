@@ -7,10 +7,10 @@ import { Separator } from '../components/separator';
 import { CheckSquare } from 'lucide-react';
 import { signUpWithEmail, signInWithEmail, signInWithGoogle } from '../api/auth';
 import { toast } from 'sonner';
-import { useAuth } from '../contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 export function Auth() {
-  const { setCurrentUser } = useAuth();
+  const navigate = useNavigate();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -30,11 +30,11 @@ export function Auth() {
         }
         const user = await signUpWithEmail(email, password, nickname);
         toast.success('회원가입이 완료되었습니다!');
-        setCurrentUser(user);
+        navigate('/', { replace: true });
       } else {
         const user = await signInWithEmail(email, password);
         toast.success('로그인되었습니다!');
-        setCurrentUser(user);
+        navigate('/', { replace: true });
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : '오류가 발생했습니다.');

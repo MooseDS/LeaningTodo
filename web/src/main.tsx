@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HelmetProvider } from 'react-helmet-async';
 import { ErrorBoundary } from 'react-error-boundary';
 import App from './App';
+import { SelectedProjectProvider } from './hooks/useSelectedProject';
 import './index.css';
 import { initErrorReporter, reportError } from './services/errorReporter';
 
@@ -39,7 +40,9 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
             )}
             onError={(error) => reportError(error, { source: 'ReactErrorBoundary' })}
           >
-            <App />
+            <SelectedProjectProvider>
+              <App />
+            </SelectedProjectProvider>
           </ErrorBoundary>
         </BrowserRouter>
       </QueryClientProvider>

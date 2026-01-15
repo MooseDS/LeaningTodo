@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { User } from '../types/user';
 import { getCurrentUser, signOut as apiSignOut } from '../api/auth';
 import { supabase } from '../lib/supabaseClient';
@@ -9,7 +9,6 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   signOut: () => Promise<void>;
-  setCurrentUser: (user: User) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -87,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     try {
       await apiSignOut();
       setUser(null);
@@ -95,25 +94,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       reportError(error, { op: 'AuthProvider.signOut' });
       throw error;
     }
-  };
+  }, []);
 
-  const setCurrentUser = (user: User) => {
-    setUser(user);
-  };
+  const value = {
+    user,
+    isAuthenticated: !!user,
+    isLoading,
+    signOut,
+  } as const;
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isAuthenticated: !!user,
-        isLoading,
-        signOut,
-        setCurrentUser,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

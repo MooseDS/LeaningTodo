@@ -3,29 +3,27 @@ import { Sidebar } from '../components/Sidebar';
 import { StatsPanel } from '../components/StatsPanel';
 import { TodoList } from '../features/todos/TodoList';
 import { TodoForm } from '../features/todos/TodoForm';
-import { useTodos } from '../hooks/useTodos';
 import { useProjects } from '../hooks/useProjects';
+import { useTodos } from '../hooks/useTodos';
 import { useAuth } from '../contexts/AuthContext';
-import { getTodayDate } from '../lib/utils';
+import { useSelectedProject } from '../hooks/useSelectedProject';
+import { reportError } from '../services/errorReporter';
+import { SelectedProjectProvider } from '../hooks/useSelectedProject';
 import type { ViewType, CreateProjectInput } from '../types/project';
-import type { CreateTodoInput } from '../types/todo';
 import { toast } from 'sonner';
 
 export function Dashboard() {
-  const { todos, createTodo, updateTodo, deleteTodo, toggleTodo, isPending } = useTodos();
   const { projects, createProject, deleteProject } = useProjects();
+  const { todos } = useTodos();
   const { user } = useAuth();
   
   const [currentView, setCurrentView] = useState<ViewType>('today');
-  const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [showStats, setShowStats] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const handleViewChange = (view: ViewType, projectId?: string) => {
     setCurrentView(view);
-    if (projectId) {
-      setSelectedProjectId(projectId);
-    }
+    // selectedProjectId is managed by SelectedProjectProvider inside child components
     setIsSidebarOpen(false);
   };
 
@@ -44,44 +42,18 @@ export function Dashboard() {
     await createProject(input);
   };
 
-  const handleAddTodo = async (todo: Omit<CreateTodoInput, 'userId'>) => {
-    if (!user?.id) {
-      toast.error('사용자 정보가 없습니다.');
-      return;
-    }
+  const { selectedProjectId, clearSelectedProject } = useSelectedProject();
 
-    await createTodo({
-      ...todo,
-      userId: user.id,
-    });
-  };
-
-  const handleDeleteProject = (id: string) => {
-    deleteProject(id);
-    if (selectedProjectId === id) {
-      setSelectedProjectId('');
-      setCurrentView('all');
-    }
-  };
-
-  const getFilteredTodos = () => {
-    const today = getTodayDate();
-    
-    switch (currentView) {
-      case 'today':
-        return todos.filter(
-          todo =>
-            !todo.completed &&
-            (todo.dueDate === today || !todo.dueDate)
-        );
-      case 'all':
-        return todos.filter(todo => !todo.completed);
-      case 'project':
-        return todos.filter(
-          todo => todo.projectId === selectedProjectId && !todo.completed
-        );
-      default:
-        return todos;
+  const handleDeleteProject = async (id: string) => {
+    try {
+      await deleteProject(id);
+      if (selectedProjectId === id) {
+        clearSelectedProject();
+        setCurrentView('all');
+      }
+    } catch (err) {
+      reportError(err, { op: 'Dashboard.deleteProject' });
+      toast.error('프로젝트 삭제에 실패했습니다.');
     }
   };
 
@@ -115,9 +87,8 @@ export function Dashboard() {
       <Sidebar
         projects={projects}
         currentView={currentView}
-        selectedProjectId={selectedProjectId}
         onViewChange={handleViewChange}
-        onAddProject={handleAddProject} 
+        onAddProject={handleAddProject}
         onDeleteProject={handleDeleteProject}
         completedCount={completedCount}
         totalCount={todos.length}
@@ -142,24 +113,8 @@ export function Dashboard() {
         </header>
 
         <div className="flex-1 overflow-y-auto px-4 lg:px-8 py-4 lg:py-6">
-          <TodoList
-            todos={getFilteredTodos()}
-            projects={projects}
-            onToggle={toggleTodo}
-            onUpdate={updateTodo}
-            onDelete={deleteTodo}
-            isPending={isPending}
-          />
-
-          <TodoForm
-            projects={projects}
-            defaultProjectId={
-              currentView === 'project'
-                ? selectedProjectId
-                : projects[0]?.id ?? ''
-            }
-            onAdd={handleAddTodo}
-          />
+            <TodoList currentView={currentView} />
+            <TodoForm currentView={currentView} />
         </div>
       </main>
 

@@ -12,7 +12,6 @@ import {
 interface SidebarProps {
   projects: Project[];
   currentView: ViewType;
-  selectedProjectId: string;
   onViewChange: (view: ViewType, projectId?: string) => void;
   onAddProject: (name: string, color: string) => void;
   onDeleteProject: (id: string) => void;
@@ -26,7 +25,6 @@ interface SidebarProps {
 export function Sidebar({
   projects,
   currentView,
-  selectedProjectId,
   onViewChange,
   onAddProject,
   onDeleteProject,
@@ -107,7 +105,6 @@ export function Sidebar({
       <div className="flex-1 overflow-y-auto px-6">
         <ProjectList
           projects={projects}
-          selectedProjectId={selectedProjectId}
           currentView={currentView}
           onViewChange={onViewChange}
           onAddProject={onAddProject}

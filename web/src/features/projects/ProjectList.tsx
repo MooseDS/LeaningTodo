@@ -1,25 +1,19 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Plus, Hash, Trash2, ChevronDown, ChevronRight } from 'lucide-react';
 import { PROJECT_COLORS } from '../../lib/constants';
 import type { Project, ViewType } from '../../types/project';
+import { useSelectedProject } from '../../hooks/useSelectedProject';
 
 interface ProjectListProps {
   projects: Project[];
-  selectedProjectId: string;
   currentView: ViewType;
-  onViewChange: (view: ViewType, projectId?: string) => void;
+  onViewChange: (view: ViewType) => void;
   onAddProject: (name: string, color: string) => void;
   onDeleteProject: (id: string) => void;
 }
 
-export function ProjectList({
-  projects,
-  selectedProjectId,
-  currentView,
-  onViewChange,
-  onAddProject,
-  onDeleteProject,
-}: ProjectListProps) {
+function ProjectListBase({ projects, currentView, onViewChange, onAddProject, onDeleteProject }: ProjectListProps) {
+  const { selectedProjectId, setSelectedProjectId } = useSelectedProject();
   const [isExpanded, setIsExpanded] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newProjectName, setNewProjectName] = useState('');
@@ -64,11 +58,15 @@ export function ProjectList({
               key={project.id}
               role="button"
               tabIndex={0}
-              onClick={() => onViewChange('project', project.id)}
+                onClick={() => {
+                  setSelectedProjectId(project.id);
+                  onViewChange('project');
+                }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  onViewChange('project', project.id);
+                  setSelectedProjectId(project.id);
+                  onViewChange('project');
                 }
               }}
               className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-colors group cursor-pointer ${
@@ -149,3 +147,7 @@ export function ProjectList({
     </div>
   );
 }
+
+export const ProjectList = React.memo(ProjectListBase);
+export const MemoizedProjectList = ProjectList;
+export { ProjectListBase as _ProjectList };

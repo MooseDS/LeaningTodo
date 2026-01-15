@@ -1,22 +1,27 @@
 import { useState, useEffect } from 'react';
 import { Plus, Calendar, Flag, Hash } from 'lucide-react';
 import { PRIORITY_OPTIONS } from '../../lib/constants';
-import type { CreateTodoInput } from '../../types/todo';
-import type { Project } from '../../types/project';
+import { useProjects } from '../../hooks/useProjects';
+import { useTodos } from '../../hooks/useTodos';
+import { useAuth } from '../../contexts/AuthContext';
+
+import { useSelectedProject } from '../../hooks/useSelectedProject';
 
 interface TodoFormProps {
-  projects: Project[];
-  defaultProjectId: string;
-  onAdd: (todo: Omit<CreateTodoInput, 'userId'>) => void;
+  currentView: 'today' | 'all' | 'project';
 }
 
-export function TodoForm({ projects, defaultProjectId, onAdd }: TodoFormProps) {
+export function TodoForm({ currentView }: TodoFormProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [projectId, setProjectId] = useState(defaultProjectId);
+  const { selectedProjectId } = useSelectedProject();
+  const { projects } = useProjects();
+  const [projectId, setProjectId] = useState<string>(selectedProjectId || projects[0]?.id || '');
   const [priority, setPriority] = useState<1 | 2 | 3 | 4>(4);
   const [dueDate, setDueDate] = useState('');
+  const { createTodo } = useTodos();
+  const { user } = useAuth();
 
   useEffect(() => {
     // 현재 선택된 프로젝트가 목록에 없으면 첫 번째 프로젝트로 교체
@@ -25,28 +30,30 @@ export function TodoForm({ projects, defaultProjectId, onAdd }: TodoFormProps) {
       return;
     }
     // 기본 프로젝트 ID가 바뀌면 동기화
-    if (defaultProjectId && projectId !== defaultProjectId) {
-      setProjectId(defaultProjectId);
+    // when current view is project, sync to selectedProjectId
+    if (currentView === 'project' && selectedProjectId && projectId !== selectedProjectId) {
+      setProjectId(selectedProjectId);
       return;
     }
     // 기본값이 없고 아직 선택이 없을 때 첫 프로젝트로 설정
     if (!projectId && projects[0]?.id) {
       setProjectId(projects[0].id);
     }
-  }, [defaultProjectId, projectId, projects]);
+  }, [selectedProjectId, projectId, projects, currentView]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!title.trim() || !projectId) return;
+    if (!title.trim() || !projectId || !user?.id) return;
 
-    onAdd({
+    void createTodo({
       title: title.trim(),
       description: description.trim() || undefined,
       projectId,
       priority,
       dueDate: dueDate || undefined,
       completed: false,
+      userId: user.id,
     });
 
     // Reset form

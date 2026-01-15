@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Circle, CheckCircle2, Trash2, Calendar, Flag, Hash, X } from 'lucide-react';
 import { PRIORITY_COLORS, PRIORITY_LABELS, PRIORITY_OPTIONS } from '../../lib/constants';
 import type { Todo } from '../../types/todo';
@@ -6,6 +6,7 @@ import type { Project } from '../../types/project';
 
 interface TodoItemProps {
   todo: Todo;
+  project?: Project;
   projects: Project[];
   onToggle: (id: string) => void;
   onUpdate: (id: string, updates: Partial<Todo>) => void;
@@ -13,7 +14,7 @@ interface TodoItemProps {
   isPending?: boolean;
 }
 
-export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete, isPending = false }: TodoItemProps) {
+function TodoItem({ todo, project, projects, onToggle, onUpdate, onDelete, isPending = false }: TodoItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(todo.title);
   const [editDescription, setEditDescription] = useState(todo.description || '');
@@ -24,9 +25,22 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete, isPendi
 
   const pending = isPending;
 
-  const project = projects.find(p => p.id === todo.projectId);
+  const handleToggleEdit = useCallback(() => setIsEditing(true), []);
+  const handleCancelEdit = useCallback(() => {
+    setIsEditing(false);
+    setEditTitle(todo.title);
+    setEditDescription(todo.description || '');
+    setEditDueDate(todo.dueDate || '');
+    setEditProjectId(todo.projectId);
+    setEditPriority(todo.priority);
+  }, [todo.title, todo.description, todo.dueDate, todo.projectId, todo.priority]);
+  const handleToggle = useCallback(() => onToggle(todo.id), [onToggle, todo.id]);
+  const handleDelete = useCallback(() => onDelete(todo.id), [onDelete, todo.id]);
+  const handlePriorityChange = useCallback((value: 1 | 2 | 3 | 4) => setEditPriority(value), []);
+  const handleToggleDetails = useCallback(() => setShowDetails(prev => !prev), []);
+  const handleClearDueDate = useCallback(() => setEditDueDate(''), []);
 
-  const handleSave = () => {
+  const handleSave = useCallback(() => {
     if (editTitle.trim()) {
       onUpdate(todo.id, {
         title: editTitle.trim(),
@@ -37,9 +51,9 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete, isPendi
       });
       setIsEditing(false);
     }
-  };
+  }, [editTitle, editDescription, editDueDate, editProjectId, editPriority, onUpdate, todo.id]);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSave();
@@ -51,7 +65,7 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete, isPendi
       setEditProjectId(todo.projectId);
       setEditPriority(todo.priority);
     }
-  };
+  }, [handleSave, todo.title, todo.description, todo.dueDate, todo.projectId, todo.priority]);
 
     if (isEditing) {
     return (
@@ -89,7 +103,7 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete, isPendi
             />
             {editDueDate && (
               <button
-                onClick={() => setEditDueDate('')}
+                onClick={handleClearDueDate}
                 className="px-3 py-2 text-neutral-500 hover:text-neutral-700 hover:bg-neutral-100 rounded-lg transition-colors"
                 disabled={pending}
               >
@@ -128,7 +142,7 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete, isPendi
             {PRIORITY_OPTIONS.map((option) => (
               <button
                 key={option.value}
-                onClick={() => setEditPriority(option.value)}
+                onClick={() => handlePriorityChange(option.value)}
                 className={`px-3 py-2 rounded-lg border-2 transition-all ${
                   editPriority === option.value
                     ? 'border-current'
@@ -156,14 +170,7 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete, isPendi
             저장
           </button>
           <button
-            onClick={() => {
-              setIsEditing(false);
-              setEditTitle(todo.title);
-              setEditDescription(todo.description || '');
-              setEditDueDate(todo.dueDate || '');
-              setEditProjectId(todo.projectId);
-              setEditPriority(todo.priority);
-            }}
+            onClick={handleCancelEdit}
             className="px-4 py-2 text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors"
             disabled={pending}
           >
@@ -178,7 +185,7 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete, isPendi
     <div className={`group bg-white border border-neutral-200 rounded-lg hover:border-neutral-300 transition-colors ${pending ? 'opacity-70' : ''}`}>
       <div className="flex items-start gap-3 p-3 lg:p-4">
         <button
-          onClick={() => onToggle(todo.id)}
+          onClick={handleToggle}
           className="flex-shrink-0 mt-0.5 text-neutral-400 hover:text-neutral-600 transition-colors touch-manipulation"
           style={{ color: todo.priority !== 4 ? PRIORITY_COLORS[todo.priority] : undefined }}
           disabled={pending}
@@ -192,7 +199,7 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete, isPendi
 
         <div className="flex-1 min-w-0">
           <button
-            onClick={() => setShowDetails(!showDetails)}
+            onClick={handleToggleDetails}
             className="w-full text-left touch-manipulation"
             disabled={pending}
           >
@@ -230,14 +237,14 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete, isPendi
 
         <div className="flex items-center gap-1 lg:gap-2 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
           <button
-            onClick={() => setIsEditing(true)}
+            onClick={handleToggleEdit}
             className="px-2 lg:px-3 py-1 text-neutral-600 hover:bg-neutral-100 rounded transition-colors touch-manipulation"
             disabled={pending}
           >
             편집
           </button>
           <button
-            onClick={() => onDelete(todo.id)}
+            onClick={handleDelete}
             className="p-1 text-neutral-400 hover:text-red-500 hover:bg-red-50 rounded transition-colors touch-manipulation"
             disabled={pending}
           >
@@ -251,3 +258,7 @@ export function TodoItem({ todo, projects, onToggle, onUpdate, onDelete, isPendi
     </div>
   );
 }
+
+export const MemoizedTodoItem = React.memo(TodoItem);
+
+export { TodoItem as _TodoItem }; 
