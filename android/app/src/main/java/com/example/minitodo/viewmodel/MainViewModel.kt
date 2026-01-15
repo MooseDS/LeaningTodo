@@ -1,6 +1,5 @@
 package com.example.minitodo.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.minitodo.data.model.CreateTodoInput
@@ -10,7 +9,6 @@ import com.example.minitodo.data.model.UpdateTodoCompleted
 import com.example.minitodo.data.model.UpdateTodoInput
 import com.example.minitodo.data.model.User
 import com.example.minitodo.data.model.ViewType
-import com.example.minitodo.di.SupabaseModule
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.auth
@@ -83,7 +81,7 @@ class MainViewModel @Inject constructor(
                 }
                 _uiState.update { it.copy(isLoading = false) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(dataError = "데이터 로딩 실패: ${e.message}", isLoading = false) }
+                _uiState.update { it.copy(dataError = e.toUserFriendlyMessage(), isLoading = false) }
             }
         }
     }
@@ -94,7 +92,7 @@ class MainViewModel @Inject constructor(
             try {
                 supabase.auth.signInWith(Email) { this.email = email; this.password = password }
             } catch (e: Exception) {
-                _uiState.update { it.copy(authError = e.message, isLoading = false) }
+                _uiState.update { it.copy(dataError = e.toUserFriendlyMessage(), isLoading = false) }
             }
         }
     }
@@ -105,7 +103,7 @@ class MainViewModel @Inject constructor(
             try {
                 supabase.auth.signUpWith(Email) { this.email = email; this.password = password }
             } catch (e: Exception) {
-                _uiState.update { it.copy(authError = e.message, isLoading = false) }
+                _uiState.update { it.copy(dataError = e.toUserFriendlyMessage(), isLoading = false) }
             }
         }
     }
@@ -128,7 +126,7 @@ class MainViewModel @Inject constructor(
                 val todos = supabase.postgrest.from("todos").select().decodeList<Todo>()
                 _uiState.update { it.copy(todos = todos.toImmutableList(), isLoading = false) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(dataError = e.message, isLoading = false) }
+                _uiState.update { it.copy(dataError = e.toUserFriendlyMessage(), isLoading = false) }
             }
         }
     }
@@ -140,7 +138,7 @@ class MainViewModel @Inject constructor(
                 val projects = supabase.postgrest.from("projects").select().decodeList<Project>()
                 _uiState.update { it.copy(projects = projects.toImmutableList(), isLoading = false) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(dataError = e.message, isLoading = false) }
+                _uiState.update { it.copy(dataError = e.toUserFriendlyMessage(), isLoading = false) }
             }
         }
     }
@@ -151,7 +149,7 @@ class MainViewModel @Inject constructor(
                 val newTodo = supabase.postgrest.from("todos").insert(input){select()}.decodeSingle<Todo>()
                 _uiState.update { it.copy(todos = (it.todos + newTodo).toImmutableList()) }
             } catch (e: Exception) {
-                _uiState.update { it.copy(dataError = e.message) }
+                _uiState.update { it.copy(dataError = e.toUserFriendlyMessage(), isLoading = false) }
             }
         }
     }
@@ -168,7 +166,7 @@ class MainViewModel @Inject constructor(
                     state.copy(todos = newTodos.toImmutableList())
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(dataError = e.message) }
+                _uiState.update { it.copy(dataError = e.toUserFriendlyMessage(), isLoading = false) }
             }
         }
     }
@@ -184,7 +182,7 @@ class MainViewModel @Inject constructor(
                     state.copy(todos = newTodos.toImmutableList())
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(dataError = e.message) }
+                _uiState.update { it.copy(dataError = e.toUserFriendlyMessage(), isLoading = false) }
             }
         }
     }
@@ -202,7 +200,7 @@ class MainViewModel @Inject constructor(
                     state.copy(todos = newTodos.toImmutableList())
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(dataError = e.message) }
+                _uiState.update { it.copy(dataError = e.toUserFriendlyMessage(), isLoading = false) }
             }
         }
     }
@@ -222,7 +220,7 @@ class MainViewModel @Inject constructor(
                         state.copy(projects = (state.projects + newProject).toImmutableList())
                     }
                 } catch (e: Exception) {
-                    _uiState.update { state -> state.copy(dataError = e.message) }
+                    _uiState.update { it.copy(dataError = e.toUserFriendlyMessage(), isLoading = false) }
                 }
             }
         }
@@ -241,8 +239,36 @@ class MainViewModel @Inject constructor(
                     }
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(dataError = e.message) }
+                _uiState.update { it.copy(dataError = e.toUserFriendlyMessage(), isLoading = false) }
             }
+        }
+    }
+
+    private fun Exception.toUserFriendlyMessage(): String {
+        return when (this) {
+            // 1. 네트워크 및 연결 관련 에러
+            is io.ktor.client.network.sockets.ConnectTimeoutException,
+            is java.net.UnknownHostException,
+            is io.ktor.client.plugins.HttpRequestTimeoutException ->
+                "네트워크 연결이 원활하지 않습니다. 인터넷 설정을 확인해주세요."
+
+            // 2. Supabase Auth 관련 에러 (로그인 실패, 토큰 만료 등)
+            is io.github.jan.supabase.exceptions.HttpRequestException ->
+                "서버와의 통신이 원활하지 않습니다."
+
+            // 4. HTTP 상태 코드별 처리 (더 세밀한 제어가 필요한 경우)
+            is io.ktor.client.plugins.ResponseException -> {
+                when (this.response.status.value) {
+                    401 -> "인증 세션이 만료되었습니다."
+                    403 -> "해당 작업에 대한 권한이 없습니다."
+                    429 -> "너무 많은 요청이 발생했습니다. 잠시 후 다시 시도해주세요."
+                    500, 503 -> "서버 점검 중입니다. 이용에 불편을 드려 죄송합니다."
+                    else -> "서버 응답 오류가 발생했습니다 (${this.response.status.value})."
+                }
+            }
+
+            // 5. 기타 예외
+            else -> "알 수 없는 오류가 발생했습니다. 잠시 후 다시 시도해주세요."
         }
     }
 }

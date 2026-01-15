@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Kotlin Serialization 규칙
+-keepattributes *Annotation*, Enums
+-keepclassmembers class kotlinx.serialization.json.** { *; }
+-keep class com.example.minitodo.data.model.** { *; } # 모델 패키지 보호

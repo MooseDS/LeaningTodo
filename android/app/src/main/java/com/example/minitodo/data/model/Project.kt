@@ -8,21 +8,18 @@ import kotlinx.serialization.Transient
 @Immutable
 @Serializable
 data class Project(
+    @SerialName("id")
     val id: String,
     @SerialName("user_id")
     val userId: String,
+    @SerialName("name")
     val name: String,
+    @SerialName("color")
     val color: String,
     @SerialName("created_at")
     val createdAt: String,
     @Transient
     val todoCount: Int = 0
-)
-
-data class CreateProjectInput(
-    val userId: String,
-    val name: String,
-    val color: String
 )
 
 enum class ViewType {

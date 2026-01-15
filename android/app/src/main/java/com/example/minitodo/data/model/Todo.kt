@@ -27,10 +27,13 @@ data class Todo(
 data class CreateTodoInput(
     @SerialName("user_id")
     val userId: String,
+    @SerialName("title")
     val title: String,
+    @SerialName("description")
     val description: String? = null,
     @SerialName("project_id")
     val projectId: String,
+    @SerialName("priority")
     val priority: Int,
     @SerialName("is_completed")
     val completed: Boolean = false,
@@ -40,10 +43,13 @@ data class CreateTodoInput(
 
 @Serializable
 data class UpdateTodoInput(
+    @SerialName("title")
     val title: String? = null,
+    @SerialName("description")
     val description: String? = null,
     @SerialName("project_id")
     val projectId: String? = null,
+    @SerialName("priority")
     val priority: Int? = null,
     @SerialName("is_completed")
     val completed: Boolean? = null,
