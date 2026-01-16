@@ -1,7 +1,7 @@
-import { Dashboard } from './pages/Dashboard';
-import { Auth } from './pages/Auth';
+import { Dashboard } from './presentation/pages/Dashboard';
+import { Auth } from './presentation/pages/Auth';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { Toaster } from './components/sonner';
+import { Toaster } from './presentation/components/sonner';
 
 function AppContent() {
   const { isAuthenticated, isLoading } = useAuth();

@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Plus, Calendar, Flag, Hash } from 'lucide-react';
-import { PRIORITY_OPTIONS } from '../../lib/constants';
-import { useProjects } from '../../hooks/useProjects';
-import { useTodos } from '../../hooks/useTodos';
+import { PRIORITY_OPTIONS } from '../../infrastructure/lib/constants';
+import { useProjects } from '../../presentation/hooks/useProjects';
+import { useTodos } from '../../presentation/hooks/useTodos';
 import { useAuth } from '../../contexts/AuthContext';
 
-import { useSelectedProject } from '../../hooks/useSelectedProject';
+import { useSelectedProject } from '../../presentation/hooks/useSelectedProject';
 
 interface TodoFormProps {
   currentView: 'today' | 'all' | 'project';

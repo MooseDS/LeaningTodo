@@ -1,10 +1,10 @@
 import { MemoizedTodoItem as TodoItem } from './TodoItem';
-import { useTodos } from '../../hooks/useTodos';
-import { useProjects } from '../../hooks/useProjects';
-import type { ViewType } from '../../types/project';
+import { useTodos } from '../../presentation/hooks/useTodos';
+import { useProjects } from '../../presentation/hooks/useProjects';
+import type { ViewType } from '../../domain/types/project';
 import React, { useMemo } from 'react';
 
-import { useSelectedProject } from '../../hooks/useSelectedProject';
+import { useSelectedProject } from '../../presentation/hooks/useSelectedProject';
 
 interface TodoListProps {
   currentView: ViewType;

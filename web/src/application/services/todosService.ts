@@ -1,9 +1,9 @@
-import { todosApi } from '../api/todos';
+import type { ITodoRepository } from '../../application/repositories/ITodoRepository';
 import { ApiError } from './apiError';
 import { reportError } from './errorReporter';
-import type { Todo, CreateTodoInput, UpdateTodoInput } from '../types/todo';
+import type { Todo, CreateTodoInput, UpdateTodoInput } from '../../domain/types/todo';
 
-export const todosService = {
+export const TodosService = ({ todosApi }: { todosApi: ITodoRepository }) => ({
   async getAll(): Promise<Todo[]> {
     try {
       return await todosApi.getAll();
@@ -57,4 +57,4 @@ export const todosService = {
       throw new ApiError('할일 상태 변경 중 오류가 발생했습니다.', { cause: err });
     }
   },
-};
+});

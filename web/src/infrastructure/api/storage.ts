@@ -1,6 +1,6 @@
 import { STORAGE_KEYS } from '../lib/constants';
-import type { Todo } from '../types/todo';
-import type { Project } from '../types/project';
+import type { Todo } from '../../domain/types/todo';
+import type { Project } from '../../domain/types/project';
 
 export const storage = {
   getTodos(): Todo[] {

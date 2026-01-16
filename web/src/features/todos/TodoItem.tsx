@@ -1,8 +1,8 @@
 import React, { useState, useCallback } from 'react';
 import { Circle, CheckCircle2, Trash2, Calendar, Flag, Hash, X } from 'lucide-react';
-import { PRIORITY_COLORS, PRIORITY_LABELS, PRIORITY_OPTIONS } from '../../lib/constants';
-import type { Todo } from '../../types/todo';
-import type { Project } from '../../types/project';
+import { PRIORITY_COLORS, PRIORITY_LABELS, PRIORITY_OPTIONS } from '../../infrastructure/lib/constants';
+import type { Todo } from '../../domain/types/todo';
+import type { Project } from '../../domain/types/project';
 
 interface TodoItemProps {
   todo: Todo;

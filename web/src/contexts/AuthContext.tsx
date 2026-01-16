@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import { User } from '../types/user';
-import { getCurrentUser, signOut as apiSignOut } from '../api/auth';
-import { supabase } from '../lib/supabaseClient';
-import { reportError } from '../services/errorReporter';
+import { User } from '../domain/types/user';
+import { getCurrentUser, signOut as apiSignOut } from '../infrastructure/api/auth';
+import { supabase } from '../infrastructure/lib/supabaseClient';
+import { reportError } from '../application/services/errorReporter';
 
 interface AuthContextType {
   user: User | null;

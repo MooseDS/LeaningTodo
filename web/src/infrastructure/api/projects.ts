@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
-import type { Project, CreateProjectInput } from '../types/project';
+import type { Project, CreateProjectInput } from '../../domain/types/project';
 
 type ProjectRow = {
   id: string;

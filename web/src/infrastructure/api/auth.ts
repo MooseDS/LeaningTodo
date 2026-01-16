@@ -1,4 +1,4 @@
-import { User } from '../types/user';
+import { User } from '../../domain/types/user';
 import { supabase } from '../lib/supabaseClient';
 
 // Supabase에서 프로필 정보 가져오기

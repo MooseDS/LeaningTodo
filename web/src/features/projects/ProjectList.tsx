@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Plus, Hash, Trash2, ChevronDown, ChevronRight } from 'lucide-react';
-import { PROJECT_COLORS } from '../../lib/constants';
-import type { Project, ViewType } from '../../types/project';
-import { useSelectedProject } from '../../hooks/useSelectedProject';
+import { PROJECT_COLORS } from '../../infrastructure/lib/constants';
+import type { Project, ViewType } from '../../domain/types/project';
+import { useSelectedProject } from '../../presentation/hooks/useSelectedProject';
 
 interface ProjectListProps {
   projects: Project[];

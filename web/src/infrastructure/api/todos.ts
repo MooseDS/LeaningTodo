@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
-import type { Todo, CreateTodoInput, UpdateTodoInput } from '../types/todo';
+import type { Todo, CreateTodoInput, UpdateTodoInput } from '../../domain/types/todo';
 
 type TodoRow = {
   id: string;
