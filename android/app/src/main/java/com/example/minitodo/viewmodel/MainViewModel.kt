@@ -69,6 +69,7 @@ class MainViewModel @Inject constructor(
 
     private fun fetchUserDataAndInitialize(userId: String) {
         viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, dataError = null) } // 로딩 시작 및 에러 초기화
             try {
                 val user = supabase.postgrest.from("profiles").select {
                     filter { eq("id", userId) }
@@ -83,6 +84,14 @@ class MainViewModel @Inject constructor(
             } catch (e: Exception) {
                 _uiState.update { it.copy(dataError = e.toUserFriendlyMessage(), isLoading = false) }
             }
+        }
+    }
+
+    fun refresh() {
+        val userId = supabase.auth.currentSessionOrNull()?.user?.id
+        if (userId != null) {
+            _uiState.update { it.copy(dataError = null) } // 에러 상태 초기화
+            fetchUserDataAndInitialize(userId)
         }
     }
 
@@ -189,18 +198,39 @@ class MainViewModel @Inject constructor(
 
     fun toggleTodo(id: String, completed: Boolean) {
         viewModelScope.launch {
+            // 1. 기존 상태 백업 (롤백용)
+            val previousTodos = _uiState.value.todos
+
+            // 2. 낙관적 업데이트: 서버 응답 전 UI 상태를 먼저 변경
+            _uiState.update { state ->
+                val updatedTodos = state.todos.map {
+                    if (it.id == id) it.copy(completed = completed) else it
+                }
+                state.copy(todos = updatedTodos.toImmutableList())
+            }
             try {
+                // 3. 서버 업데이트 수행
                 val updatedTodo = supabase.postgrest.from("todos")
                     .update(UpdateTodoCompleted(completed)) {
                     filter { eq("id", id) }
                     select()
-                }.decodeSingle<Todo>()
-                _uiState.update { state ->
-                    val newTodos = state.todos.map { if (it.id == id) updatedTodo else it }
-                    state.copy(todos = newTodos.toImmutableList())
+                }.decodeSingleOrNull<Todo>()
+                // 4. 서버 응답이 성공하면 최신 데이터로 다시 맞춤 (ID 등이 서버에서 바뀔 경우 대비)
+                if (updatedTodo != null) {
+                    _uiState.update { state ->
+                        val finalTodos = state.todos.map { if (it.id == id) updatedTodo else it }
+                        state.copy(todos = finalTodos.toImmutableList())
+                    }
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(dataError = e.toUserFriendlyMessage(), isLoading = false) }
+                // 5. 실패 시 롤백: 이전 상태로 되돌리고 에러 메시지 표시
+                _uiState.update { state ->
+                    state.copy(
+                        todos = previousTodos,
+                        dataError = e.toUserFriendlyMessage(),
+                        isLoading = false
+                    )
+                }
             }
         }
     }

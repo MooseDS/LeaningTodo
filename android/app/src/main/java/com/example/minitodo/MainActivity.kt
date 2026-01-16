@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import com.example.minitodo.data.model.Todo
 import com.example.minitodo.data.model.UpdateTodoInput
 import com.example.minitodo.ui.screens.AuthScreen
@@ -46,37 +47,43 @@ fun MiniTodoApp(viewModel: MainViewModel) {
             onGoogleSignIn = { /* TODO */ }
         )
     } else {
-        val dashboardUiState = DashboardUiState(
-            user = uiState.user,
-            todos = uiState.todos,
-            projects = uiState.projects,
-            currentView = uiState.currentView,
-            selectedProjectId = uiState.selectedProjectId
-        )
+        val dashboardUiState =
+            remember(uiState.user, uiState.todos, uiState.projects, uiState.currentView, uiState.selectedProjectId) {
+                DashboardUiState(
+                    user = uiState.user,
+                    todos = uiState.todos,
+                    projects = uiState.projects,
+                    currentView = uiState.currentView,
+                    selectedProjectId = uiState.selectedProjectId
+                )
+            }
 
-        val dashboardActions = DashboardActions(
-            onViewChange = viewModel::onViewChange,
-            onAddTodo = { todoInput ->
-                uiState.user?.id?.let {
-                    viewModel.addTodo(todoInput.copy(userId = it))
-                }
-            },
-            onUpdateTodo = { id, todo ->
-                viewModel.updateTodo(id, todo.toUpdateInput())
-            },
-            onDeleteTodo = viewModel::deleteTodo,
-            onToggleTodo = { id ->
-                val todo = uiState.todos.find { it.id == id }
-                if (todo != null) {
-                    viewModel.toggleTodo(id, !todo.completed)
-                }
-            },
-            onAddProject = viewModel::addProject,
-            onDeleteProject = viewModel::deleteProject,
-            onShowStats = { /* TODO: Stats navigation */ },
-            onSignOut = viewModel::signOut
-        )
-
+        // 2. 액션 객체를 remember로 최적화 (viewModel은 고정이므로 1회만 생성)
+        val dashboardActions = remember(viewModel) {
+            DashboardActions(
+                onViewChange = viewModel::onViewChange,
+                onAddTodo = { todoInput ->
+                    // 람다 내부에서 최신 uiState를 참조하도록 함
+                    viewModel.uiState.value.user?.id?.let {
+                        viewModel.addTodo(todoInput.copy(userId = it))
+                    }
+                },
+                onUpdateTodo = { id, todo ->
+                    viewModel.updateTodo(id, todo.toUpdateInput())
+                },
+                onDeleteTodo = viewModel::deleteTodo,
+                onToggleTodo = { id ->
+                    val todo = viewModel.uiState.value.todos.find { it.id == id }
+                    if (todo != null) {
+                        viewModel.toggleTodo(id, !todo.completed)
+                    }
+                },
+                onAddProject = viewModel::addProject,
+                onDeleteProject = viewModel::deleteProject,
+                onShowStats = { /* TODO */ },
+                onSignOut = viewModel::signOut
+            )
+        }
         DashboardScreen(
             uiState = dashboardUiState,
             actions = dashboardActions

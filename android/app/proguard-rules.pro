@@ -20,7 +20,13 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-# Kotlin Serialization 규칙
+# Kotlin Serialization
 -keepattributes *Annotation*, Enums
 -keepclassmembers class kotlinx.serialization.json.** { *; }
--keep class com.example.minitodo.data.model.** { *; } # 모델 패키지 보호
+
+# Supabase 데이터 모델 보존 (패키지명에 맞게 수정 필요)
+-keep class com.example.minitodo.data.model.** { *; }
+
+# Ktor & OkHttp (Supabase 내부 통신 라이브러리)
+-keepattributes Signature
+-keepattributes InnerClasses
